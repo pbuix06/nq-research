@@ -1,5 +1,5 @@
 # Licensed market data and anything derived from it never enters git.
-data/
+/data/
 *.dbn
 *.dbn.zst
 *.parquet
