@@ -201,3 +201,27 @@ this entry was written. (One aborted test of the script computed run A in memory
 exited without showing it; the script now checks the tree before computing anything.)
 If run A misses the note (trades within 1%, mean within 0.5 points),
 the cause is written down; any further variant needs a new entry here first.
+
+## D-025 October numbers reproduced; what the match does and does not show (2026-12-11)
+Run by the owner on macOS at clean commit `5f5621e`; ledger rows 4 and 5 (T0001, T0002),
+both exploratory.
+Run A (October series): 1,104 trades in 1,108 sessions, mean +13.90 points, t 2.64,
+wins 55.2%, long +15.8, short +11.8, yearly means +7.7 to +24.9. Every line of the October
+note is matched, so task B7's criterion (trades within 1%, mean within 0.5 points) is met.
+Run B (vendor series, 17 roll-switch sessions removed): 1,087 trades, mean +13.63, t 2.56.
+The roll rule moves the mean by 0.3 points; it is not what produces the number.
+What the match shows: the new code computes what the October session computed.
+What it does not show:
+- Whether the effect is real. The legacy inventory holds at least 150 earlier result sets
+  from the same family on this window. Nothing here is evidence.
+- Whether the three readings in D-024 are the right ones. No bar broke both sides, no full
+  session was incomplete, and touches without a break were not counted separately. The
+  both-sides rule and the 390-bar rule will bind in 2010-2021 (20 incomplete sessions) and
+  still need the owner's decision in the pre-registration.
+- Anything net of costs. Payoffs are before costs and assume entry exactly at the level.
+  In 5 of 1,104 trades the entry bar opened beyond the level, where that fill did not exist.
+For the pre-registration: the Newey-West t is larger than the plain t in both runs
+(2.88 against 2.64; 2.78 against 2.56). The H1 test statistic must be the one the
+pre-registration names, not whichever is larger here.
+No further run of this rule on 2022-2026 is made before the placebo decomposition (R3),
+which needs its own entry first.

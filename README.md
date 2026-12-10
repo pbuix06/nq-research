@@ -2,9 +2,12 @@
 
 Research code for a pre-registered study of intraday momentum in CME equity-index futures.
 
-**Status, 2026-12-10:** milestone 1 in progress. Governance, statistics, the fetch layer and the
-curated NQ bars exist and are tested. NQ one-minute bars for 2010-2026 are under custody
-(5,431,940 bars). No statistic has been computed from prices and no result exists.
+**Status, 2026-12-11:** milestone 1 in progress. Governance, statistics, the fetch layer, curated
+NQ bars (continuous and per-contract), the session calendar, data checks and the opening-range
+reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under custody
+(5,431,940 bars). Two exploratory runs on the used-up 2022-2026 window reproduce the October
+2026 exploration (ledger T0001, T0002); they are not evidence. No confirmatory statistic has
+been computed and nothing is pre-registered yet.
 
 ## The question
 
