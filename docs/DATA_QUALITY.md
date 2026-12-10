@@ -2,7 +2,7 @@
 
 Status 2026-12-11. Integrity work only: counts, dates and flagged bars. No return series and
 no statistic about any hypothesis has been computed in the sealed years. Still to do: the
-comparison with per-contract data for 2022-2026 (task B6) and the quote checks (task B8).
+quote checks (task B8).
 
 ## Dataset
 Databento GLBX.MDP3, `ohlcv-1m`, `NQ.v.0` (continuous, volume roll), fetched 2026-07-03,
@@ -76,6 +76,31 @@ screen, not a rule; nothing is removed.
   73 jumps (largest 76 times) and 120 wicks (largest 42 times). None is far outside what
   real news produces, so none is classified as an error. They were not checked one by one
   against a second source, because there is none on disk.
+
+## Roll check against per-contract data, 2022-01-02 to 2026-06-16
+Run by `scripts/check_rolls.py` on a second dataset: Databento `NQ.FUT`, every NQ contract
+(2,059,274 bars of 24 outright contracts; 257,099 bars of 50 calendar spreads left out).
+Both series lie in the open development window.
+
+- **Same bars.** All 1,576,645 bars of the continuous series are identical to the same
+  contract's own bar: same open, high, low, close and volume. None differs, none is missing.
+- **No look-ahead in any roll.** The window holds 17 roll switches. In all 17, the new
+  contract had already out-traded the old one on the previous day (1.8 to 5.6 times its volume).
+- **The vendor rolls a day later than its documented rule.** "Highest volume on the previous
+  day" would switch one day after the new contract first leads. The series switches two
+  days after (three days in 2 of the 17 rolls), usually on the Wednesday of expiry week.
+  On 21 days it therefore still holds the expiring contract. Late is safe: it cannot use
+  future information. It does mean the series spends one or two days per quarter in the
+  less traded contract, which was still trading 75,000 to 350,000 contracts a day.
+- The continuous series never holds two contracts within one UTC day.
+
+For 2010-2021 there is no per-contract data on disk. The sessions table shows the same
+timing over all 65 switches (1 to 4 days before expiry), which is consistent with one
+rule throughout, but for those years the roll is not checked directly.
+
+**Days the vendor itself marks as degraded** (its `condition.json`, 2022-2026 only):
+2022-01-02, 2025-09-17, 2025-09-24, 2025-11-28, 2026-03-15, 2026-03-16, 2026-04-10, 2026-05-24.
+Every cash session among them has all its bars. No such file is on disk for 2010-2021.
 
 ## Decisions this raises for the pre-registration (owner's)
 1. Which sessions are usable. Proposed: full days with all 390 bars. That drops the 20

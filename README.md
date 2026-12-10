@@ -28,7 +28,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/data/fetch.py`, `manifest.py`, `adopt.py` | Quote-first downloads with a cost guard, adoption of legacy files, a SHA-256 manifest per dataset |
 | `src/imom/data/curate.py`, `store.py` | Curated `bars_1m` table rebuilt from raw files; `load_bars` is the only door for analysis code |
 | `src/imom/data/validate.py` | Integrity rules for bars and a spike screen; counts and flagged bars only |
-| `src/imom/market/` | Cash-session calendar, contract expiries, and the sessions table (bar counts, contract held, roll switches) |
+| `src/imom/market/` | Cash-session calendar, contract expiries, the sessions table (bar counts, contract held, roll switches), and the roll check |
 | `configs/sessions_xnys.csv` | The frozen session calendar, 2010-2027 |
 | `docs/DATA_QUALITY.md` | What the data checks found, including the vendor's gaps |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, inventory earlier trials |
@@ -54,10 +54,11 @@ Tests need no network, no API key and no market data.
 Licensed Databento data never enters git; `data/` is ignored.
 
 ```bash
-uv run python scripts/adopt_legacy_nq_bars.py   # once: copy the legacy NQ bars into data/sealed/
+uv run python scripts/adopt_legacy_nq_bars.py   # once: copy the legacy NQ bars into data/sealed/ and data/raw/
 uv run python scripts/build_curated.py          # rebuild data/curated/bars_1m from the raw copy
 uv run python scripts/build_sessions.py         # rebuild data/curated/sessions from the bars and the calendar
 uv run python scripts/validate_bars.py          # integrity checks and the spike screen
+uv run python scripts/check_rolls.py            # continuous series vs per-contract data, 2022-2026
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is

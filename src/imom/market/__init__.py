@@ -2,6 +2,7 @@
 
 from .calendar import CALENDAR_COLUMNS, CalendarError, load_calendar
 from .contracts import next_quarterly_expiry, third_friday
+from .rolls import check_roll_switches, compare_series, daily_volume, front_by_day, leader_by_day
 from .sessions import SESSION_COLUMNS, build_sessions, off_calendar_activity
 
 __all__ = [
@@ -9,6 +10,11 @@ __all__ = [
     "SESSION_COLUMNS",
     "CalendarError",
     "build_sessions",
+    "check_roll_switches",
+    "compare_series",
+    "daily_volume",
+    "front_by_day",
+    "leader_by_day",
     "load_calendar",
     "next_quarterly_expiry",
     "off_calendar_activity",

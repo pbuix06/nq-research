@@ -170,3 +170,17 @@ Result: 3,080 flags, dominated by scheduled announcements; no bar classified as 
 The spec asked for each flag to be classified by hand. That was not done for 3,080 bars;
 they were classified by rule (time of day, whether the move stays) and the 193 that
 revert inside cash sessions are listed in the report for anyone who wants to look.
+
+## D-023 Roll check passed; second dataset adopted (2026-12-11)
+The per-contract NQ file for 2022-2026 (`NQ.FUT`, already on disk in `order-flow`) was
+adopted (ledger row 3) and curated as `bars_1m_contracts`, outright contracts only.
+`scripts/check_rolls.py` then tested D-013 on the open development window:
+all 1,576,645 continuous bars equal the contract's own bars; all 17 roll switches were
+decided by earlier data. So for 2022-2026 the vendor's `NQ.v.0` mapping is confirmed free
+of look-ahead.
+Two things to know. The vendor switches one day later than its documented rule (two days
+after the new contract first leads in volume, not one), so the series holds the expiring
+contract for a day or two each quarter. And 2010-2021 remains unchecked directly; the
+only evidence there is that all 65 switches fall 1 to 4 days before expiry.
+The October 2026 exploration used a different rule (highest volume in the same session),
+which rolls earlier. Task B7 must rebuild that rule to reproduce the October numbers.

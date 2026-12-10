@@ -1,7 +1,15 @@
 """Data custody: what may be fetched and loaded, for which purpose, and when."""
 
 from .adopt import adopt_legacy
-from .curate import BARS_COLUMNS, CurateError, build_bars_1m, read_build, trade_date_expr
+from .curate import (
+    BARS_COLUMNS,
+    CONTRACT_BARS_COLUMNS,
+    CurateError,
+    build_bars_1m,
+    build_contract_bars,
+    read_build,
+    trade_date_expr,
+)
 from .fetch import (
     CostGuardError,
     DownloadResult,
@@ -26,12 +34,13 @@ from .manifest import (
     write_manifest,
 )
 from .seal import Partition, SealedDataError, SealGuard, load_partitions
-from .store import STRUCTURE_COLUMNS, load_bar_structure, load_bars
+from .store import STRUCTURE_COLUMNS, load_bar_structure, load_bars, load_contract_bars
 from .validate import CHECKS, check_bars, screen_spikes, validate_bars
 
 __all__ = [
     "BARS_COLUMNS",
     "CHECKS",
+    "CONTRACT_BARS_COLUMNS",
     "MANIFEST_NAME",
     "STRUCTURE_COLUMNS",
     "CostGuardError",
@@ -50,11 +59,13 @@ __all__ = [
     "VendorClient",
     "adopt_legacy",
     "build_bars_1m",
+    "build_contract_bars",
     "build_manifest",
     "check_bars",
     "fetch",
     "load_bar_structure",
     "load_bars",
+    "load_contract_bars",
     "load_partitions",
     "plan_fetch",
     "read_build",

@@ -43,6 +43,25 @@ def load_bars(
     return pl.scan_parquet(paths).filter(pl.col("trade_date").is_between(start, end, closed="both"))
 
 
+def load_contract_bars(
+    root: str,
+    start: date,
+    end: date,
+    *,
+    purpose: Purpose,
+    guard: SealGuard,
+    data_root: str | Path,
+    hypothesis: str | None = None,
+    verify: bool = True,
+) -> pl.LazyFrame:
+    """Like `load_bars`, for the per-contract table: every outright contract, with its symbol."""
+    if purpose == "integrity":
+        raise ValueError("integrity checks run inside imom.data.validate and never hand out prices")
+    guard.authorize(root=root, start=start, end=end, purpose=purpose, hypothesis=hypothesis)
+    paths = _bar_files(root, start, end, data_root=data_root, verify=verify, table="bars_1m_contracts")
+    return pl.scan_parquet(paths).filter(pl.col("trade_date").is_between(start, end, closed="both"))
+
+
 def load_bar_structure(
     root: str,
     start: date,
@@ -66,8 +85,10 @@ def load_bar_structure(
     )
 
 
-def _bar_files(root: str, start: date, end: date, *, data_root: str | Path, verify: bool) -> list[Path]:
-    folder = Path(data_root) / "curated" / "bars_1m" / root
+def _bar_files(
+    root: str, start: date, end: date, *, data_root: str | Path, verify: bool, table: str = "bars_1m"
+) -> list[Path]:
+    folder = Path(data_root) / "curated" / table / root
     build = read_build(folder)
     wanted = [build["files"][str(y)] for y in range(start.year, end.year + 1) if str(y) in build["files"]]
     if not wanted:
