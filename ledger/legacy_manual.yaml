@@ -1,0 +1,82 @@
+# Prior work that has no machine-readable trial records.
+# Written on 2026-12-10 from the legacy findings documents; every entry needs the owner's review.
+#   n_trials: a count stated in the cited document, or null when the document gives none.
+#   basis:    where the count (or its absence) comes from.
+# Families: opening_range, intraday_momentum, orderflow, levels, other.
+version: 1
+entries:
+  - source: Trading project note research/2026-10-20_nq_1m_exploration.md
+    family: opening_range
+    window: [2022-01-02, 2026-06-16]
+    n_trials: 1
+    basis: >-
+      Opening-range first-break-to-close on NQ, reported with long/short and by-year splits.
+      The note lists one rule; variants tried interactively and not written down are unknown.
+    owner_question: How many opening-range variants (range length, filters, exits) did you try in that session?
+
+  - source: Trading project note research/2026-10-20_nq_1m_exploration.md
+    family: intraday_momentum
+    window: [2022-01-02, 2026-06-16]
+    n_trials: 6
+    basis: >-
+      First-30-minutes vs last-30-minutes correlation, first-30 vs rest-of-day correlation,
+      and lag-1 autocorrelation at 1, 5, 15 and 60 minutes.
+
+  - source: Trading project note research/2026-10-20_nq_1m_exploration.md
+    family: other
+    window: [2022-01-02, 2026-06-16]
+    n_trials: 4
+    basis: Opening-range break frequencies, same-day gap fill, day-of-week range, RTH vs overnight return split.
+
+  - source: order-flow/research_results/auction_state (order-flow/research/M1_FINDINGS.md)
+    family: orderflow
+    window: [2022-01-01, 2026-06-17]
+    n_trials: null
+    basis: >-
+      Stage-1 auction-state edge map, verdict FAIL on 236 and on 1,148 sessions. The findings
+      document does not state a trial count; the folder holds analysis v1-v4, predictors v4 (3),
+      edge maps v5 (4), one walk-forward.
+
+  - source: order-flow/research_results/micro_swing (order-flow/research/micro_swing/M1_VERDICT.md)
+    family: orderflow
+    window: [2025-07-01, 2026-05-31]
+    n_trials: null
+    basis: Pre-registered micro-swing study; trial count not read from the verdict document.
+
+  - source: nasdaq-futures-scalping step 1, absorption at edge (docs/FINDINGS_step1_edge.md)
+    family: orderflow
+    window: [2025-06-19, 2026-03-19]
+    n_trials: 9
+    basis: PROJECT_STATE.md reports a 9-cell grid and a Sidak correction over 9.
+
+  - source: nasdaq-futures-scalping step 2, session control (docs/FINDINGS_step2_control.md)
+    family: orderflow
+    window: [2025-06-19, 2026-03-19]
+    n_trials: 9
+    basis: PROJECT_STATE.md reports a Sidak correction over 9.
+
+  - source: futures-order-flow opening-burst flow, Stage A (docs/FINDINGS-open-burst.md)
+    family: orderflow
+    window: [2025-12-21, 2026-04-20]
+    n_trials: 8
+    basis: Findings state n_trials 8 (the pre-registered budget).
+
+  - source: futures-order-flow stage 0, stage 1, FVG, MBP-10 probe (docs/FINDINGS-*.md)
+    family: orderflow
+    window: null
+    n_trials: null
+    basis: Four findings documents; trial counts not extracted.
+
+  - source: futures-orderflow-trading P1, P1b, P2 (docs/FINDINGS-P1b.md, trial ledger update)
+    family: levels
+    window: [2010-06-08, 2026-06-23]
+    n_trials: 46
+    basis: >-
+      "Project cumulative: 16 pre-registered trials, ~30 exploratory looks, 1 pending (P3)".
+      P1b used NQ 2010-06-08 to 2025-06-20, the window this study treats as its pre-sample.
+
+  - source: vn-quant opening-range strategy on VN30F (tests/test_orb_strategy.py, sleeves/futures)
+    family: opening_range
+    window: null
+    n_trials: null
+    basis: Different market (Vietnam index futures). Code and tests exist; no results read.

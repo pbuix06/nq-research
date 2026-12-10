@@ -1,0 +1,34 @@
+[project]
+name = "imom"
+version = "0.1.0"
+description = "Pre-registered intraday momentum study in CME equity-index futures: research core."
+readme = "README.md"
+requires-python = ">=3.12"
+# Runtime dependencies are added one at a time, when a task needs them.
+dependencies = [
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "hypothesis>=6.100",
+    # Reference implementation only: our own estimators are pinned to it in tests.
+    "statsmodels>=0.14",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/imom"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: simulation tests that take seconds, not milliseconds (skip with -m 'not slow')",
+]
