@@ -133,3 +133,27 @@ the legacy roll list; no minute appears under two contracts.
 ## D-018 Read-only git queries (2026-12-10)
 `git_state` calls `git --no-optional-locks`, so asking for the status never takes the
 index lock.
+
+## D-019 The session calendar is the stock exchange's, frozen in a file (2026-12-10)
+A session of the study is a New York Stock Exchange day, 09:30 to 16:00 New York (13:00 on
+an early close). Reason: every hypothesis is about the cash session, and the close effect
+is tied to rebalancing at the cash close. Futures-only holiday sessions are not sessions.
+The calendar is committed as `configs/sessions_xnys.csv`, generated once from
+exchange_calendars 4.13.4, so a library upgrade cannot change which days count.
+`exchange-calendars` is therefore a development dependency: it generates the file and a
+test compares the file with the library. The spec said "CME sessions"; owner to confirm
+this reading at pre-registration.
+
+## D-020 Sessions table and a structure-only door (2026-12-10)
+`load_bar_structure` returns timestamps and contract ids, never a price or a volume, and is
+allowed on sealed data. The sessions table (`data/curated/sessions/<root>.parquet`) is built
+from it: bar counts per cash session, the contract held, roll switches. Roll-switch
+sessions are found from the data (first session on a new `instrument_id`), 65 of them,
+each 1 to 4 days before the third-Friday expiry.
+
+## D-021 Vendor gaps found; nothing dropped or filled yet (2026-12-10)
+The bar file has no data at all for six cash sessions in 2014 and loses most of two in 2020;
+four sessions in March 2020 lack the minutes of the circuit-breaker halts; eight early
+sessions lack 1 to 4 thin minutes. Details and evidence: `docs/DATA_QUALITY.md`.
+Nothing is excluded in code yet. Which sessions are usable is a research decision for the
+pre-registration; the proposal is "full days with all 390 bars".

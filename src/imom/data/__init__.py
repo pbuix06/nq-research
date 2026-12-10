@@ -26,11 +26,12 @@ from .manifest import (
     write_manifest,
 )
 from .seal import Partition, SealedDataError, SealGuard, load_partitions
-from .store import load_bars
+from .store import STRUCTURE_COLUMNS, load_bar_structure, load_bars
 
 __all__ = [
     "BARS_COLUMNS",
     "MANIFEST_NAME",
+    "STRUCTURE_COLUMNS",
     "CostGuardError",
     "CurateError",
     "DownloadResult",
@@ -49,6 +50,7 @@ __all__ = [
     "build_bars_1m",
     "build_manifest",
     "fetch",
+    "load_bar_structure",
     "load_bars",
     "load_partitions",
     "plan_fetch",

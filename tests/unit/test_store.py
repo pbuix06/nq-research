@@ -81,3 +81,16 @@ def test_missing_tables_and_empty_ranges_are_errors(store, tmp_path):
         load_bars("NQ", date(2023, 1, 1), date(2023, 12, 31), purpose="dev", **store)
     with pytest.raises(CurateError, match="no curated table"):
         load_bars("NQ", date(2022, 1, 1), date(2022, 12, 31), purpose="dev", guard=store["guard"], data_root=tmp_path / "x")
+
+
+def test_structure_is_available_on_sealed_data_but_carries_no_prices(store):
+    from imom.data import STRUCTURE_COLUMNS, load_bar_structure
+
+    lazy = load_bar_structure("NQ", date(2010, 6, 7), date(2026, 6, 24), **store)
+    frame = lazy.collect()
+    assert tuple(frame.columns) == STRUCTURE_COLUMNS == ("ts_open", "trade_date", "root", "instrument_id")
+    assert frame.height == 4  # sealed years and the holdout bar included
+    assert not {"open", "high", "low", "close", "volume"} & set(frame.columns)
+    assert store["guard"].ledger.read() == []
+    with pytest.raises(SealedDataError, match="default deny"):
+        load_bar_structure("ZN", date(2020, 1, 2), date(2020, 1, 3), **store)
