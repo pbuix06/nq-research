@@ -136,3 +136,51 @@ def compare_series(continuous_bars: pl.DataFrame, contract_bars: pl.DataFrame) -
         "examples_missing": [t.isoformat() for t in missing["ts_open"].head(10).to_list()],
         "examples_different": [t.isoformat() for t in different["ts_open"].head(10).to_list()],
     }
+
+
+def front_by_session_volume(contract_bars: pl.DataFrame) -> pl.DataFrame:
+    """The roll rule of the October 2026 exploration, rebuilt so its numbers can be reproduced.
+
+    For each trade date the front contract is the outright with the highest volume in that
+    same session, and the choice never moves back to an earlier expiry.
+
+    This rule looks at the session's own volume, so on a roll day it uses information that
+    was not available at the open. It exists only for the reproduction. The study itself
+    uses the vendor's series (DECISIONS D-013, D-023).
+
+    Returns trade_date, instrument_id, symbol.
+    """
+    from .contracts import contract_expiry
+
+    daily = contract_bars.group_by("trade_date", "instrument_id", "symbol").agg(pl.col("volume").sum())
+    first_seen = dict(daily.group_by("symbol").agg(pl.col("trade_date").min()).iter_rows())
+    expiry = {symbol: contract_expiry(symbol, seen) for symbol, seen in first_seen.items()}
+    instrument = dict(daily.select("symbol", "instrument_id").unique().iter_rows())
+    by_expiry = {day: symbol for symbol, day in expiry.items()}
+    if len(by_expiry) != len(expiry):
+        raise ValueError("two symbols share an expiry; cannot order the contracts")
+
+    leaders = (
+        daily.with_columns(pl.col("symbol").replace_strict(expiry, return_dtype=pl.Date).alias("expiry"))
+        .sort(["trade_date", "volume", "expiry"], descending=[False, True, False])
+        .group_by("trade_date", maintain_order=True)
+        .first()
+        .sort("trade_date")
+    )
+    rows, front = [], None
+    for day, leader_expiry in zip(leaders["trade_date"].to_list(), leaders["expiry"].to_list(), strict=True):
+        front = leader_expiry if front is None else max(front, leader_expiry)  # never back to an earlier expiry
+        symbol = by_expiry[front]
+        rows.append((day, instrument[symbol], symbol))
+    return pl.DataFrame(
+        rows, schema={"trade_date": pl.Date, "instrument_id": contract_bars.schema["instrument_id"], "symbol": pl.String}, orient="row"
+    )
+
+
+def front_series(contract_bars: pl.DataFrame, front: pl.DataFrame) -> pl.DataFrame:
+    """The bars of whichever contract `front` names for each trade date, one contract per minute."""
+    return (
+        contract_bars.join(front.select("trade_date", "instrument_id"), on=["trade_date", "instrument_id"], how="inner")
+        .drop("symbol")
+        .sort("ts_open")
+    )

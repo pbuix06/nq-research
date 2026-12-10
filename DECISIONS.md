@@ -184,3 +184,20 @@ contract for a day or two each quarter. And 2010-2021 remains unchecked directly
 only evidence there is that all 65 switches fall 1 to 4 days before expiry.
 The October 2026 exploration used a different rule (highest volume in the same session),
 which rolls earlier. Task B7 must rebuild that rule to reproduce the October numbers.
+
+## D-024 Reproducing the October numbers: two pre-declared runs (2026-12-11)
+`imom.strategy.orb_reference` implements the opening-range first-break rule as frozen in
+the spec, with these readings of points the October note left open: a bar must trade
+strictly above (below) the level to count; a bar that breaks both sides voids the day;
+a session is a full stock-exchange day with all 390 bars. Nine hand-worked cases pin it.
+The October roll rule (highest volume in the same session, never backward) is rebuilt in
+`imom.market.rolls` for this purpose only. Its structure reproduces the note exactly:
+1,576,854 bars, 1,152 trade dates, 18 rolls.
+`scripts/reproduce_october.py` declares two runs on the development window:
+A, the October series, and B, the vendor's series with roll-switch sessions removed.
+Payoffs are computed only from a committed tree and each run is written to the ledger
+as an exploratory trial before it is printed. No payoff had been printed or stored when
+this entry was written. (One aborted test of the script computed run A in memory and
+exited without showing it; the script now checks the tree before computing anything.)
+If run A misses the note (trades within 1%, mean within 0.5 points),
+the cause is written down; any further variant needs a new entry here first.

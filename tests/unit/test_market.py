@@ -193,3 +193,40 @@ def test_two_contracts_inside_one_session_are_flagged(calendar):
 def test_bars_outside_every_session_are_an_error(calendar):
     with pytest.raises(ValueError, match="no bar falls inside"):
         build_sessions(minutes(date(2024, 7, 4), time(9, 30), 10, 7, 4), calendar, root="NQ")
+
+
+# --- symbols to expiries, and the October roll rule ---------------------------------------
+
+
+def test_contract_expiry_reads_the_decade_from_the_date_seen():
+    from imom.market import contract_expiry
+
+    assert contract_expiry("NQH2", date(2022, 1, 3)) == date(2022, 3, 18)
+    assert contract_expiry("NQZ2", date(2022, 1, 3)) == date(2022, 12, 16)
+    assert contract_expiry("NQH6", date(2025, 12, 20)) == date(2026, 3, 20)
+    assert contract_expiry("NQZ9", date(2025, 3, 1)) == date(2029, 12, 21)
+    assert contract_expiry("NQH2", date(2031, 6, 1)) == date(2032, 3, 19)  # the next decade's H2
+    with pytest.raises(ValueError):
+        contract_expiry("NQ.v.0", date(2022, 1, 3))
+
+
+def test_the_october_rule_takes_the_sessions_own_leader_and_never_goes_back():
+    from imom.market import front_by_session_volume, front_series
+
+    days = [date(2024, 3, 11), date(2024, 3, 12), date(2024, 3, 13), date(2024, 3, 14)]
+    volume = {"NQH4": [100, 40, 70, 5], "NQM4": [10, 60, 50, 90]}  # M leads on day 2, H leads again on day 3
+    ids = {"NQH4": 1, "NQM4": 2}
+    rows = [
+        {"ts_open": datetime(d.year, d.month, d.day, 15, 0, tzinfo=UTC), "trade_date": d, "root": "NQ", "instrument_id": ids[s],
+         "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": volume[s][i], "symbol": s}
+        for i, d in enumerate(days) for s in ("NQH4", "NQM4")
+    ]
+    bars = pl.DataFrame(rows).with_columns(
+        pl.col("ts_open").cast(pl.Datetime("ns", "UTC")), pl.col("instrument_id").cast(pl.UInt32), pl.col("volume").cast(pl.UInt64)
+    )
+    front = front_by_session_volume(bars)
+    assert front["trade_date"].to_list() == days
+    assert front["symbol"].to_list() == ["NQH4", "NQM4", "NQM4", "NQM4"]  # switches on day 2 itself; no return on day 3
+    series = front_series(bars, front)
+    assert series["instrument_id"].to_list() == [1, 2, 2, 2] and "symbol" not in series.columns
+    assert series["volume"].to_list() == [100, 60, 50, 90]
