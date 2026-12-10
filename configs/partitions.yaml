@@ -5,12 +5,13 @@
 #   - role dev      -> open.
 #   - role confirm  -> sealed until an `unseal` row for (partition, hypothesis) is in the ledger.
 #   - role holdout  -> sealed the same way, and opened only by purpose "holdout".
+#   - fetch_requires_tag: the named git tag must exist before this data may be downloaded.
 # Changing this file after the pre-registration tag is a deviation and must be logged.
 version: 1
 partitions:
   - id: nq_presample
     roots: [NQ]
-    start: 2010-06-08
+    start: 2010-06-06
     end: 2021-12-31
     role: confirm
     note: >-
@@ -28,9 +29,10 @@ partitions:
 
   - id: xidx_confirm
     roots: [ES, RTY, YM]
-    start: 2010-06-08
+    start: 2010-06-06
     end: 2026-06-23
     role: confirm
+    fetch_requires_tag: prereg-v1
     note: Never downloaded as of 2026-12-10. Fetch only after the pre-registration tag.
 
   - id: forward_holdout

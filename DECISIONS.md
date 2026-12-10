@@ -56,3 +56,80 @@ for the large confirmatory samples. Nothing is changed yet. Experiment 12 repeat
 on series shaped like the development data and then chooses between the percentile
 interval, a studentized interval and a longer block. The shortfall is pinned by a
 strict expected-failure test in `tests/unit/test_bootstrap.py`.
+
+## D-008 Fetch layer is vendor-neutral; the Databento adapter comes separately (2026-12-10)
+`imom.data.fetch` holds the cost guard and custody logic and talks to a `VendorClient`
+protocol. Tests use a fake client, so they need no network, key or vendor package.
+The real adapter (`imom/data/databento.py`) is written once the owner approves the
+`databento` dependency. Deviation from the spec: it listed one `databento.py` module.
+
+## D-009 Storage layout (2026-12-10)
+`data/raw/<fetch date>/<dataset id>/` or `data/sealed/<fetch date>/<dataset id>/`.
+Dated snapshot folders follow the owner's rule in `quant-research`: raw data is never
+overwritten, a re-fetch gets a new dated folder. A dataset goes to `sealed/` as soon as
+it touches one sealed partition. Each folder carries `imom_manifest.json` (named so it
+cannot collide with Databento's own `manifest.json`).
+
+## D-010 Download policy (2026-12-10)
+Default deny covers downloads: an instrument must be declared in `partitions.yaml`
+before it can be fetched. `xidx_confirm` (ES, RTY, YM) carries
+`fetch_requires_tag: prereg-v1`, so those instruments cannot be downloaded before the
+pre-registration tag exists. Every fetch writes a ledger row; with the tag commit this
+makes "tagged first, downloaded second" checkable.
+
+## D-011 UTC dates are treated as session dates at partition boundaries (2026-12-10)
+OPEN, owner to confirm at pre-registration. Requests are in UTC calendar dates and
+partitions in session dates. Regular trading hours sit inside one UTC date, so the two
+agree for every bar the hypotheses use. They differ for overnight bars: the evening of
+2026-06-23 UTC belongs to the session of 2026-06-24, the first forward-holdout session.
+No hypothesis uses overnight bars, so this is accepted for now.
+
+## D-012 Lesson: `.gitignore` hid source files (2026-12-10)
+The pattern `data/` matched `src/imom/data/`, so the first commit lacked the seal guard.
+Fixed to `/data/`. `tests/unit/test_repo_hygiene.py` now fails if git ignores any file
+under `src`, `tests`, `scripts`, `configs` or `ledger`.
+
+## D-013 No purchase for milestone 1; the vendor's roll mapping is used (2026-12-10)
+The owner cancelled all Databento plans and delegated this decision. Milestone 1 runs
+only on data already on disk. Dropped: backlog task B3 (per-contract NQ bars for
+2010-2021 and definitions) and A5 (the December tick-data pull). The front contract on
+each day is the vendor's `NQ.v.0` mapping, read from the `instrument_id` on every bar.
+Databento documents that rule as ranking contracts by the previous day's volume, which
+does not look ahead. Task B6 becomes: check the rule against the per-contract NQ.FUT
+file for 2022-2026 that is on disk (18 rolls).
+Residual risk: for 2010-2021 the rule rests on the vendor's documentation plus that check.
+NQ's tick (0.25) and multiplier ($20) are constants and expiries are third Fridays of the
+quarterly months, so no definitions are needed. The Databento adapter and the `databento`
+dependency wait for January, when ES, RTY and YM bars would be the first purchase.
+
+## D-014 Dependencies approved by the owner (2026-12-10)
+polars, duckdb, exchange-calendars. polars 2.2.0 is added now. The other two are added
+when a task first uses them.
+
+## D-015 Trade dates; closes D-011 for loading (2026-12-10)
+`bars_1m` carries `trade_date`: a bar stamped 18:00 New York or later belongs to the next
+calendar day. `load_bars` filters and seals by trade date. Consequence: the adopted file
+ends at 23:59 UTC on 2026-06-23, and its last two hours belong to trade date 2026-06-24.
+Those bars are sealed with the forward holdout. Downloads and adoption still route by UTC
+date, which only decides the storage folder. Holiday sessions that span two calendar
+days are left to the sessions table (B5).
+
+## D-016 Adopting legacy data (2026-12-10)
+Legacy files are copied into the dated store, hashed into a manifest and logged with an
+`adopt` ledger row. The folder is dated by the newest file modification time; the quoted
+cost is unknown and stored as null. `nq_presample` and `xidx_confirm` now start on
+2010-06-06, the vendor's first CME day, so every bar on disk is declared. That seals more
+data; it opens none.
+
+## D-017 `bars_1m` layout (2026-12-10)
+`data/curated/bars_1m/<root>/<year of trade date>.parquet` plus `_build.json` (source
+manifest hash, code commit, row counts, file hashes). `load_bars` re-hashes the files it
+reads against that report unless told not to. Deviation from the spec: no `raw_symbol`
+column; contract names belong to the contracts table (B6).
+First build: 5,431,940 bars, identical to the source count; trade dates 2010-06-07 to
+2026-06-24 (4,134 days); 66 contracts in 66 runs, which matches the 65 roll switches in
+the legacy roll list; no minute appears under two contracts.
+
+## D-018 Read-only git queries (2026-12-10)
+`git_state` calls `git --no-optional-locks`, so asking for the status never takes the
+index lock.

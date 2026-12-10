@@ -39,7 +39,7 @@ def git_state(repo_root: str | Path, ignore: tuple[str, ...] = ()) -> GitState:
     """
 
     def git(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["git", "-C", str(repo_root), *args], capture_output=True, text=True, check=False)
+        return subprocess.run(["git", "--no-optional-locks", "-C", str(repo_root), *args], capture_output=True, text=True, check=False)
 
     try:
         head = git("rev-parse", "--verify", "HEAD")
@@ -95,3 +95,18 @@ def record_trial(
         },
     )
     return trial_id
+
+
+def tag_commit(repo_root: str | Path, tag: str) -> str | None:
+    """Commit that a git tag points at, or None if the tag or the repository does not exist."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--quiet", "--verify", f"refs/tags/{tag}^{{commit}}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except FileNotFoundError:  # git is not installed
+        return None
+    commit = out.stdout.strip()
+    return commit if out.returncode == 0 and commit else None

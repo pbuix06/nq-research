@@ -2,8 +2,9 @@
 
 Research code for a pre-registered study of intraday momentum in CME equity-index futures.
 
-**Status, 2026-12-10:** week 1 of milestone 1. The governance layer and the statistics
-utilities exist and are tested. This code has loaded no market data and has produced no result.
+**Status, 2026-12-10:** milestone 1 in progress. Governance, statistics, the fetch layer and the
+curated NQ bars exist and are tested. NQ one-minute bars for 2010-2026 are under custody
+(5,431,940 bars). No statistic has been computed from prices and no result exists.
 
 ## The question
 
@@ -24,6 +25,9 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | --- | --- |
 | `src/imom/ledger/` | Append-only, hash-chained trial ledger; trials can only be recorded from a clean git tree |
 | `src/imom/data/seal.py` | Sealed-data guard: default-deny access to the sample partitions |
+| `src/imom/data/fetch.py`, `manifest.py`, `adopt.py` | Quote-first downloads with a cost guard, adoption of legacy files, a SHA-256 manifest per dataset |
+| `src/imom/data/curate.py`, `store.py` | Curated `bars_1m` table rebuilt from raw files; `load_bars` is the only door for analysis code |
+| `scripts/` | Adopt the legacy NQ bars, rebuild the curated table, inventory earlier trials |
 | `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, each pinned to a reference in tests |
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
 | `ledger/` | Inventory of trials run before this repository existed |
@@ -43,6 +47,12 @@ Tests need no network, no API key and no market data.
 
 ## Data
 
-Licensed Databento data never enters git; `data/` is ignored. Put your own key in `.env`
-(see `.env.example`). Until the data layer is built, the legacy folders next to this one
-are read in place and never modified.
+Licensed Databento data never enters git; `data/` is ignored.
+
+```bash
+uv run python scripts/adopt_legacy_nq_bars.py   # once: copy the legacy NQ bars into data/sealed/
+uv run python scripts/build_curated.py          # rebuild data/curated/bars_1m from the raw copy
+```
+
+The legacy folders next to this one are only read, never modified. No data purchase is
+needed before the go/no-go decision; see `DECISIONS.md` D-013.

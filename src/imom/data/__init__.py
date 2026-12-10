@@ -1,5 +1,62 @@
-"""Data custody: what may be loaded, for which purpose, and when."""
+"""Data custody: what may be fetched and loaded, for which purpose, and when."""
 
+from .adopt import adopt_legacy
+from .curate import BARS_COLUMNS, CurateError, build_bars_1m, read_build, trade_date_expr
+from .fetch import (
+    CostGuardError,
+    DownloadResult,
+    FetchPlan,
+    FetchPolicyError,
+    FetchRequest,
+    RawDataExistsError,
+    VendorClient,
+    fetch,
+    plan_fetch,
+    touched_partitions,
+)
+from .manifest import (
+    MANIFEST_NAME,
+    Manifest,
+    ManifestError,
+    ManifestMismatchError,
+    build_manifest,
+    read_manifest,
+    sha256_file,
+    verify_manifest,
+    write_manifest,
+)
 from .seal import Partition, SealedDataError, SealGuard, load_partitions
+from .store import load_bars
 
-__all__ = ["Partition", "SealGuard", "SealedDataError", "load_partitions"]
+__all__ = [
+    "BARS_COLUMNS",
+    "MANIFEST_NAME",
+    "CostGuardError",
+    "CurateError",
+    "DownloadResult",
+    "FetchPlan",
+    "FetchPolicyError",
+    "FetchRequest",
+    "Manifest",
+    "ManifestError",
+    "ManifestMismatchError",
+    "Partition",
+    "RawDataExistsError",
+    "SealGuard",
+    "SealedDataError",
+    "VendorClient",
+    "adopt_legacy",
+    "build_bars_1m",
+    "build_manifest",
+    "fetch",
+    "load_bars",
+    "load_partitions",
+    "plan_fetch",
+    "read_build",
+    "read_manifest",
+    "sha256_file",
+    "touched_partitions",
+    "trade_date_expr",
+    "verify_manifest",
+    "write_manifest",
+]

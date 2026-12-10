@@ -48,6 +48,7 @@ class Partition:
     end: date | None  # last session date, inclusive; None = open-ended
     role: Role
     note: str = ""
+    fetch_requires_tag: str | None = None  # git tag that must exist before download
 
     @property
     def sealed(self) -> bool:
@@ -80,6 +81,7 @@ def load_partitions(path: str | Path) -> tuple[Partition, ...]:
             end=None if item.get("end") is None else _as_date(item["end"]),
             role=item["role"],
             note=str(item.get("note", "")).strip(),
+            fetch_requires_tag=None if item.get("fetch_requires_tag") is None else str(item["fetch_requires_tag"]),
         )
         if part.role not in _ROLES:
             raise ValueError(f"partition {part.id}: role must be one of {_ROLES}")
@@ -115,10 +117,7 @@ class SealGuard:
         """Return the ids of the partitions touched, or raise SealedDataError."""
         if purpose not in _PURPOSES:
             raise ValueError(f"purpose must be one of {_PURPOSES}, got {purpose!r}")
-        if start > end:
-            raise ValueError("start is after end")
-        touched = [p for p in self.partitions if p.covers_root(root) and p.overlaps(start, end)]
-        self._require_declared(root, start, end, touched)
+        touched = self.touched(root=root, start=start, end=end)
         ids = tuple(p.id for p in touched)
         sealed = [p for p in touched if p.sealed]
 
@@ -150,6 +149,17 @@ class SealGuard:
                 },
             )
         return ids
+
+    def touched(self, *, root: str, start: date, end: date) -> tuple[Partition, ...]:
+        """Partitions that a request for `root` from session `start` to session `end` falls in.
+
+        Raises SealedDataError if any date in the range is undeclared (default deny).
+        """
+        if start > end:
+            raise ValueError("start is after end")
+        found = [p for p in self.partitions if p.covers_root(root) and p.overlaps(start, end)]
+        self._require_declared(root, start, end, found)
+        return tuple(found)
 
     def unseal(self, *, partition_id: str, hypothesis: str, prereg_commit: str, reason: str) -> dict[str, Any]:
         """Open one sealed partition for one hypothesis, citing the pre-registration commit."""

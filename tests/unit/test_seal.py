@@ -151,3 +151,23 @@ def test_config_validation(tmp_path):
     bad.write_text("version: 2\npartitions: []\n")
     with pytest.raises(ValueError, match="version"):
         load_partitions(bad)
+
+
+def test_only_the_never_downloaded_instruments_wait_for_the_tag():
+    parts = {p.id: p for p in load_partitions(CONFIG)}
+    assert parts["xidx_confirm"].fetch_requires_tag == "prereg-v1"
+    assert all(parts[name].fetch_requires_tag is None for name in ("nq_presample", "nq_dev", "forward_holdout"))
+
+
+def test_touched_lists_partitions_and_enforces_default_deny(guard):
+    found = guard.touched(root="NQ", start=date(2021, 12, 1), end=date(2022, 1, 31))
+    assert [p.id for p in found] == ["nq_presample", "nq_dev"]
+    with pytest.raises(SealedDataError, match="default deny"):
+        guard.touched(root="CL", start=date(2020, 1, 2), end=date(2020, 1, 3))
+    with pytest.raises(ValueError):
+        guard.touched(root="NQ", start=date(2022, 2, 1), end=date(2022, 1, 1))
+
+
+def test_partitions_start_on_the_vendors_first_day():
+    parts = {p.id: p for p in load_partitions(CONFIG)}
+    assert parts["nq_presample"].start == date(2010, 6, 6) and parts["xidx_confirm"].start == date(2010, 6, 6)
