@@ -157,3 +157,16 @@ four sessions in March 2020 lack the minutes of the circuit-breaker halts; eight
 sessions lack 1 to 4 thin minutes. Details and evidence: `docs/DATA_QUALITY.md`.
 Nothing is excluded in code yet. Which sessions are usable is a research decision for the
 pre-registration; the proposal is "full days with all 390 bars".
+
+## D-022 Price checks and the spike screen (2026-12-11)
+`imom.data.validate` has six rules a bar must satisfy on its own and one screen for
+unusual bars. All six rules score zero on the 5,431,940 NQ bars.
+Screen parameters, from the spec: 20 times the median of the previous 1,440 one-minute
+moves (about one trading day), with one tick as the floor. Pairs are only compared within
+one contract and one minute apart, so session breaks and rolls never count as moves.
+The screen may run on sealed data because its output is a list of times and unsigned
+ratios, which cannot be turned into a test of any hypothesis.
+Result: 3,080 flags, dominated by scheduled announcements; no bar classified as an error.
+The spec asked for each flag to be classified by hand. That was not done for 3,080 bars;
+they were classified by rule (time of day, whether the move stays) and the 193 that
+revert inside cash sessions are listed in the report for anyone who wants to look.

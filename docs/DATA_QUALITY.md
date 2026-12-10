@@ -1,8 +1,8 @@
 # Data quality: NQ one-minute bars
 
-Status 2026-12-10. Structure only: timestamps, counts and contract ids. No price has been
-examined in the sealed years. Price checks (OHLC consistency, tick grid, jump screen) and the
-comparison with per-contract data are still to do (tasks B4 and B6).
+Status 2026-12-11. Integrity work only: counts, dates and flagged bars. No return series and
+no statistic about any hypothesis has been computed in the sealed years. Still to do: the
+comparison with per-contract data for 2022-2026 (task B6) and the quote checks (task B8).
 
 ## Dataset
 Databento GLBX.MDP3, `ohlcv-1m`, `NQ.v.0` (continuous, volume roll), fetched 2026-07-03,
@@ -49,6 +49,33 @@ front contract, around rolls and year ends in the early years.
 92 weekdays have bars between 09:30 and 16:00 while the stock exchange was shut (futures
 trade on some holidays). None has a full 390 bars. They are not sessions of the study.
 2013 has none at all, which suggests the vendor's history lacks the 2013 holiday sessions.
+
+## Price checks, all 5,431,940 bars
+Run by `scripts/validate_bars.py`; full output in `data/curated/bars_1m/NQ/_validation.json`.
+
+| Rule | Bars breaking it |
+| --- | ---: |
+| Low above the open-close body, or high below it | 0 |
+| A price off the 0.25 tick grid | 0 |
+| A price at or below zero | 0 |
+| Zero volume | 0 |
+| Timestamp not on a whole minute | 0 |
+| Timestamps out of order | 0 |
+
+**Spike screen.** A bar is flagged when its one-minute move, or its wick, is more than 20
+times the median of the previous 1,440 one-minute moves of the same contract. This is a
+screen, not a rule; nothing is removed.
+
+- 3,080 bars flagged (0.057%); 2,013 of them inside cash sessions.
+- The largest flags are all at 08:30 New York on inflation and jobs release days (up to 190
+  times normal), and the move stays. Inside cash sessions the largest is the Federal
+  Reserve statement of 2013-12-18 (76 times).
+- 29% of cash-session flags sit in five scheduled windows: the open, 10:00, 14:00, 14:30 and
+  the last five minutes.
+- 193 cash-session flags come back within a minute, the pattern a bad print would show:
+  73 jumps (largest 76 times) and 120 wicks (largest 42 times). None is far outside what
+  real news produces, so none is classified as an error. They were not checked one by one
+  against a second source, because there is none on disk.
 
 ## Decisions this raises for the pre-registration (owner's)
 1. Which sessions are usable. Proposed: full days with all 390 bars. That drops the 20

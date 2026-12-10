@@ -27,9 +27,11 @@ from .manifest import (
 )
 from .seal import Partition, SealedDataError, SealGuard, load_partitions
 from .store import STRUCTURE_COLUMNS, load_bar_structure, load_bars
+from .validate import CHECKS, check_bars, screen_spikes, validate_bars
 
 __all__ = [
     "BARS_COLUMNS",
+    "CHECKS",
     "MANIFEST_NAME",
     "STRUCTURE_COLUMNS",
     "CostGuardError",
@@ -49,6 +51,7 @@ __all__ = [
     "adopt_legacy",
     "build_bars_1m",
     "build_manifest",
+    "check_bars",
     "fetch",
     "load_bar_structure",
     "load_bars",
@@ -56,9 +59,11 @@ __all__ = [
     "plan_fetch",
     "read_build",
     "read_manifest",
+    "screen_spikes",
     "sha256_file",
     "touched_partitions",
     "trade_date_expr",
+    "validate_bars",
     "verify_manifest",
     "write_manifest",
 ]
