@@ -1,8 +1,9 @@
 # Costs: what the quotes show
 
-Status 2026-12-11. A measurement of the market on the development window (NQ, cash hours,
-2025-06-23 to 2026-06-23). No trading rule was run and no payoff computed. The cost model
-(task C6) and the cost-floor readout (R2) come later and will build on this.
+Status 2026-12-11. Measurements on the development window (NQ, cash hours, 2025-06-23 to
+2026-06-23): the quoted spread, the fees, and how far a stop at the opening-range level
+fills from that level. No payoff is computed anywhere on this page. What these costs mean
+against a payoff is the cost-floor readout (R2), which comes later.
 
 Table: `data/curated/cost_tables/NQ/spread_by_half_hour.parquet`, one row per session and
 half-hour, 3,258 rows, 252 sessions. Built by `scripts/build_cost_tables.py`; definitions
@@ -53,8 +54,8 @@ of orders sweep.
 
 ## What it does not say
 - **Not the cost of the study's orders.** A stop order triggers during a fast move and
-  fills later than the standing quote suggests. That is measured at the historical breaks
-  in R2.
+  fills later than the standing quote suggests. See "Where a stop at the level fills"
+  below: at the opening-range breaks of this year it is several ticks, not one.
 - **One year only.** Quotes cover 2025-06-23 to 2026-06-23. A tick was a much larger share
   of the price in earlier years; nothing here carries back to 2010-2021.
 - **Fees are not included.**
@@ -93,3 +94,55 @@ One NQ contract, index points, fees included. Printed by `scripts/show_costs.py`
 The floor assumes a one-tick spread; the measured spread is about two ticks, so the
 measured cost is 25% to 40% above the floor. The two spread columns give the same answer
 to within 0.008 points. MNQ's own spread has not been measured.
+
+## Where a stop at the level fills (fill models a and b)
+`scripts/compare_fill_models.py`; table `data/curated/cost_tables/NQ/fill_gap.parquet`, one
+row per session, no prices. The opening-range rule is run on the 245 eligible sessions of
+the quote year with each fill model. 244 have a trade, the same side in the same minute
+under both. Background and audit: DECISIONS D-031.
+
+- **Model a (bars)** books the stop at the level and the exit at the bar's close.
+- **Model b (quotes, pessimistic)** books the stop at the worst price or quote seen at the
+  instant the level is first traded through, and the exit at the worst seen around 16:00.
+
+Stop entry, ticks beyond the level:
+
+| | Median | Mean | 90th | 99th | Largest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Model a | 0 | 0 | 0 | 0 | 0 |
+| First trade through the level | 1 | 1.08 | 1 | 3 | 6 |
+| Average of what traded through it at that instant | 5.1 | 6.41 | 13.1 | 27.1 | 35 |
+| Worst price of that instant | 8 | 11.80 | 26 | 56 | 74 |
+| Model b | 9 | 11.97 | 26 | 56 | 75 |
+
+| Entry | Sessions | Model b, median | Mean | Fills in the instant, median |
+| --- | ---: | ---: | ---: | ---: |
+| Within a second of 10:00:00 | 41 | 2 | 4.71 | 5 |
+| Rest of the first minute | 56 | 10 | 12.12 | 30 |
+| Later | 147 | 10 | 13.93 | 46 |
+
+Exit at the close, ticks worse than model a: median 1, mean 1.35, 90th 3, largest 15.
+
+Round trip, one NQ contract, in index points with fees (0.224):
+
+| | Ticks against model a's prices | Points with fees |
+| --- | ---: | ---: |
+| Tick floor | 2 | 0.724 |
+| Measured spread, entry 10:00-10:30 | 2.96 | 0.964 |
+| Model b, median session | 10 | 2.72 |
+| Model b, mean | 13.3 | 3.55 |
+
+What it says:
+- **The level itself is not a fill a stop can get.** The first trade through it is a tick
+  beyond in 234 of 244 sessions, before any spread.
+- **The level goes in a burst.** A median of 36 fills and 86 contracts share the
+  triggering timestamp and reach 8 ticks through. The longer the level has stood, the
+  larger the burst.
+- **Models a and b are the two ends.** Where a one-contract stop fills inside the burst
+  is not in these records. If the burst is one large order, model b is the answer; if it
+  is a chain of stops, the fill is somewhere inside.
+- **The one-tick stop allowance of both cost models is the best case, not a typical one.**
+
+What it does not say: anything about 2010-2021, when a tick was a larger share of the
+price; anything about a payoff; and nothing about an order that arrives late, since no
+latency is modelled (41 entries are triggered within a second of the orders being placed).

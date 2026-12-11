@@ -149,10 +149,28 @@ in the range has a quote file.
   matches exactly, and in 97,707 the highest and lowest trade match the bar. The four
   roll-switch sessions agree to within 5 contracts. Two different contracts would differ in
   price in every minute.
-- **Not explained.** 892 minutes differ in volume, mostly by one or two contracts; 33 minutes
-  in 30 sessions differ in high or low by 1 to 12 ticks. In 13 sessions more than 0.01% of
-  orders start away from the quote; 10 of them fall in the days up to a quarterly roll
-  switch (2025-09-17, 2025-12-15, 2025-12-16, 2026-03-16, 2026-03-17, and five sessions
-  from 2026-06-11 to 2026-06-17). The cause is not established.
+- **Bars and quote file cut the minute a moment apart** (found 2026-12-11, DECISIONS D-031).
+  892 minutes differ in volume, mostly by one or two contracts. 710 of them are 355
+  neighbouring pairs: the quote file has some contracts more in one minute and exactly as
+  many fewer in the next (2 further pairs run the other way). In 354 of the 355 the surplus
+  is exactly the last records of the first minute, stamped a median of 0.3 milliseconds
+  before the minute ends (95.5% within 5 ms, 99th percentile 36 ms, longest 1.1 s). So the
+  bar counts trades made in the last instants of a minute in the next minute. Counting two
+  minutes either side of the session as well, 1,046 minutes differ and all but 38 pair up
+  this way: most of the 178 left over in cash hours pair with a minute just outside it.
+  - The bar's close is therefore not always the last trade of its minute by the exchange's
+    clock. The last price differs in 385 minutes; 278 are in such pairs, and in 276 of
+    those the bar's close is the last price before the moved trades.
+  - 29 of the 33 minutes (in 30 sessions) that differ in high or low by 1 to 12 ticks are
+    in such pairs too.
+  - A likely cause: the vendor builds bars on the time it received a trade, not the time
+    the exchange matched it. Not checked: the legacy files carry no receipt time.
+  - Effect on the study: a few milliseconds at each minute boundary. The bars stay the
+    study's series; nothing is changed or dropped.
+- **Not explained.** The 38 minutes that differ in volume without such a pair, and 4 of the
+  33 high or low differences. In 13 sessions more than 0.01% of orders start away from the
+  quote; 10 of them fall in the days up to a quarterly roll switch (2025-09-17, 2025-12-15,
+  2025-12-16, 2026-03-16, 2026-03-17, and five sessions from 2026-06-11 to 2026-06-17).
+  The cause is not established.
 
 Decision this raises (owner's): confirm that spec test 14 is judged per order, not per record.

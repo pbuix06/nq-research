@@ -7,8 +7,10 @@ NQ bars (continuous and per-contract), the session calendar, data checks and the
 reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under custody
 (5,431,940 bars). Two exploratory runs on the used-up 2022-2026 window reproduce the October
 2026 exploration (ledger T0001, T0002); they are not evidence. One year of NQ trades and quotes
-is under custody and the spread is measured by half-hour (docs/COSTS.md). No confirmatory
-statistic has been computed and nothing is pre-registered yet.
+is under custody and the spread is measured by half-hour (docs/COSTS.md). Both rules run
+through a session-loop backtester with two fill models; on the quote year a stop at the
+opening-range level fills a median of 9 ticks from it under the pessimistic one. No
+confirmatory statistic has been computed and nothing is pre-registered yet.
 
 ## The question
 
@@ -35,10 +37,10 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/market/` | Cash-session calendar, contract expiries, the sessions table (bar counts, contract held, roll switches), and the roll check |
 | `configs/sessions_xnys.csv` | The frozen session calendar, 2010-2027 |
 | `docs/DATA_QUALITY.md` | What the data checks found, including the vendor's gaps |
-| `docs/COSTS.md` | The quoted spread by half-hour, measured from one year of NQ quotes |
+| `docs/COSTS.md` | The quoted spread by half-hour, the fees, and where a stop at the level fills, measured from one year of NQ quotes |
 | `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
 | `src/imom/costs/` | Quoted spread per session and half-hour from the trade-and-quote records, the fee table, and the two cost models (tick floor, measured spread) |
-| `src/imom/execution/` | Fill model a: fills decided from bars alone (stops at the level, market orders at the bar's close) |
+| `src/imom/execution/` | Fill model a: fills decided from bars alone (stops at the level, market orders at the bar's close). Fill model b: fills decided from trades and quotes, always the worst the records show |
 | `src/imom/backtest/` | The session loop (bars in, fills out), the trades table, and a fill-by-fill account that checks it |
 | `configs/fees.yaml` | Commission, exchange and regulatory fees per contract and side, with the date they were checked and the sources |
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
@@ -79,6 +81,7 @@ uv run python scripts/build_cost_tables.py      # spread and crossing cost per s
 uv run python scripts/build_session_features.py # range unit on the development window (returns only after the tag)
 uv run python scripts/show_costs.py             # what a round trip costs under each cost model
 uv run python scripts/check_engine.py           # engine against the vectorised reference on 2022-2026; agreement counts only
+uv run python scripts/compare_fill_models.py    # fill model b against a on the quote year: gaps in ticks, no payoff
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is

@@ -468,3 +468,121 @@ opening-range sessions, seven close-momentum sessions, the latter in range units
 identities, also on random tapes; tampered tables and a lost fill are caught; doubling
 every cost never improves a trade; two runs give byte-identical tables; a position left
 open is closed and flagged; a rule that looks ahead stops the run.
+
+## D-031 Quote fill model; the fill comparison on the quote sessions, declared first (2026-12-11)
+Task C8: `imom.execution` (`QuoteFillModel`, `QuoteTape`, `SessionQuotes`),
+`scripts/compare_fill_models.py`.
+
+Closing a loose end of D-030: the owner's run of `scripts/check_engine.py` from clean
+commit `6411d3e` gave the same output as the VM run, line for line.
+
+**Model b as built. A proposal: how an order is assumed to fill is a cost assumption, and
+the owner fixes it in the pre-registration.** The data show each trade with the quote that
+stood before the order causing it; the quote after a trade is not in the data and is
+bounded from what is. Model b takes the worst bound it can see. An "instant" is all
+records sharing a timestamp.
+- A stop is triggered by the first record trading strictly through its level, the bar
+  model's test applied to single trades. A buy stop then pays the highest of: every price
+  printed at the triggering instant, the ask shown before it, and the ask shown before the
+  next instant. A sell stop mirrors this. It can never fill better than one tick beyond
+  its level.
+- A market order decided at a bar's end pays the worst of: the prices printed at the last
+  instant before that moment, the quote shown before that instant, and the quote shown
+  before the first instant at or after the moment.
+- No latency is added and there is no parameter: the stop is treated as resting at the
+  exchange. Missing or crossed quotes are not used as bounds.
+- Within a pair of stops the first trigger wins, because records can tell which came
+  first. This differs from the bar model, which voids a pair when one bar breaks both
+  sides. On such a day model b has a trade and model a has none. (Reading 3 of D-028.)
+
+**Declared before it is run.** The opening-range rule goes through the engine twice, once
+with each fill model, on the sessions that have quotes and are eligible: 2025-06-23 to
+2026-06-23, full days with all 390 bars, roll-switch sessions left out. The two runs are
+compared fill by fill: same side, same minute, and how many ticks worse b is than a, for
+the stop entry and for the exit at the close. The script prints counts and the
+distribution of that gap in ticks. It stores one row per session with the gaps, the side
+and the times, and no price. No payoff, mean payoff or net result is computed, printed or
+stored. It is a cost measurement on the window the partition file keeps for cost
+measurement, like the spread table (D-026): provenance in a report file, no trial row.
+The spec's acceptance line: no fill of b is better than the same fill of a.
+
+**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
+commit is the one that counts. 245 eligible sessions. One has no trade under either
+model. In the other 244 both models take the same side in the same minute. Model a voids
+no pair in this year, so the difference in how the two treat a pair did not arise.
+
+Stop entry, in ticks beyond the level (1 tick = 0.25 points). Model a books every entry
+at 0.
+
+| | Median | Mean | 90th | Largest |
+| --- | ---: | ---: | ---: | ---: |
+| First trade through the level | 1 | 1.08 | 1 | 6 |
+| Average of what traded through it at that instant | 5.1 | 6.41 | 13.1 | 35 |
+| Worst price of that instant | 8 | 11.80 | 26 | 74 |
+| Model b | 9 | 11.97 | 26 | 75 |
+
+Model b is one tick from the level in 11% of entries and five or more in 71%. Exit at
+the close: model b is a median of 1 tick and a mean of 1.35 worse than the bar's close
+(largest 15). Round trip: a median of 10 ticks (2.5 points) and a mean of 13.3 ticks
+(3.33 points) worse than model a, before fees. On the same round trip the tick floor
+charges 2 ticks and the measured-spread model about 3.
+
+**Both numbers looked wrong, so both were audited before being written down.**
+
+1. *The entry gap is in the records, not in the code.* The first trade through the level
+   is one tick beyond it in 234 of 244 sessions. Under the same timestamp the records
+   then show a median of 36 fills and 86 contracts (at most 178 and 735) reaching a
+   median of 8 ticks through the level. The next order's quote, a median of 1.3
+   milliseconds later, shows the market still there: it equals or sets the fill in 215
+   sessions. One second before the trigger the quote stood a median of 17 ticks short of
+   the level. A level is taken at speed and in one burst. The burst grows with the time
+   the level has stood: 41 entries come within a second of 10:00:00 (median 5 fills in
+   the instant, model b 2 ticks from the level), 56 in the rest of that minute (30 fills,
+   10 ticks), 147 later (46 fills, 10 ticks). That fits stop orders collecting beyond a
+   standing level; the records cannot show whose orders they are. Checked a second way:
+   41 sessions (every sixth) recomputed from the quote files with separate code agree in
+   all six measured fields.
+2. *Eleven exits were better under b than the bar's close, because bars and quote file
+   cut the minute a moment apart.* The bar counts trades stamped in the last instants of
+   a minute in the next minute (docs/DATA_QUALITY.md: 355 such pairs of minutes in cash
+   hours, the moved trades a median of 0.3 milliseconds before the boundary). The bar's
+   16:00 close is then not the last trade before 16:00:00 by the exchange's clock.
+   Against the last trade in the quote file itself no exit of b is better (0 of 244),
+   and that is the comparison the script's exit code now rests on. It prints both.
+
+**What the comparison says.** No stop can be filled at the level: the first trade through
+it is already a tick beyond. Model a's entries are better than anything the records
+support by at least that tick, and by a median of 9 under model b. Where between the two
+a real one-contract stop would have filled is not in these records. If the burst is one
+large order, the stop is released after it and gets the far end, which is model b. If it
+is a chain of stops, the stop is inside the chain. Order-by-order data would tell; it is
+not on disk. Every payoff computed so far for this rule (T0001, T0002) uses model a's
+entries. What the gap does to a payoff is readout R2 and needs its ledger row first;
+nothing was netted here.
+
+**Limits.** One year, 244 breaks, NQ between about 21,600 and 31,000 points, where a tick
+is about 0.001% of the price. Nothing carries back to 2010-2021. No latency: 41 of 244 entries are
+triggered within a second of the orders being placed at 10:00:00, which a live order may
+not make.
+
+**For the owner, in the pre-registration.**
+1. The definition of model b above. Proposed: keep it. It has no parameter, and it is
+   the right answer if the burst is one order.
+2. The stop allowance of the cost models (D-029, point 4). The spec's one tick is what
+   the *first* trade through the level shows, the best case before any spread. Proposed:
+   leave the tick floor as the spec wrote it, since a floor is what it is, and do not
+   pick a figure in between. R2 then reports three pre-registered treatments and no
+   others: model a with the tick floor, model a with the measured spread, model b with
+   fees.
+3. The gate "net mean above zero under the L1-pessimistic fill model at 1.5 times
+   measured cost". Under model b the spread and the slip are inside the fill price, so a
+   spread charge on top counts them twice. What the 1.5 multiplies has to be said.
+   Proposed: model b's fills with fees once and no multiplier (it is already the
+   pessimistic end), and the 1.5 on model a with the measured spread.
+4. Whether the 41 entries within a second of 10:00:00 stay in. Proposed: yes, with the
+   share reported; dropping them would be a rule change made after seeing them.
+
+**Added to the code for this:** `trigger_instant`, which measures the three points of the
+table without filling anything; `QuoteTape` carries sizes for it. Tests: 19 for the quote
+model, among them fills worked by hand, "b never better than a" on random tapes, and the
+measurement against a hand-worked sweep. Suite: 358 passed, 1 expected failure.
