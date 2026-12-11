@@ -766,3 +766,40 @@ wilder volatility. That is why HC3.
 a real effect found; two aligned series share one coin; the slope and its robust t by
 hand; shuffling stays inside groups; the engine on the shifted range; and, marked slow,
 the three calibration runs above. Suite: 388 passed, 1 expected failure.
+
+## D-035 The pre-registration draft (2026-12-11)
+Task A3, first half: `PREREGISTRATION.md` (a draft), `configs/study.yaml` (status
+proposed), `tests/unit/test_study_config.py`. No market data was read.
+
+Closing a loose end of D-034: the owner's test run at commit `8d8c140` passed on macOS
+(388 passed, 1 expected failure).
+
+**What the draft is.** The spec's research decisions in one file: claims, samples,
+definitions, inference, controls, fills and costs, gates, the power table of D-033, the
+three readouts with their decision table, and the protocol. Where the spec left a gap,
+could be read two ways, or was overtaken by something found while building, the draft
+takes one reading and lists it in its section 12: 22 rows, each with the proposal and
+the alternative. They gather the open points of D-026 to D-034 and of the earlier open
+questions. The draft binds nothing until the owner has settled them, signed and tagged.
+
+**Three points that are new in the draft, not carried over from earlier entries.**
+1. *Two tags.* The spec has the confirmatory script inside the one tag. The panel
+   estimator, the flow measure and the other three indices do not exist before the go
+   decision, while readout R1 needs the tag because it reads 2010-2020 returns. The draft
+   proposes `prereg-v1` now for the text, the configs and the three readout scripts, and
+   `confirm-v1` before any unsealing of H2b, H3 and H1, which may add code and data
+   sources and may not change the text. The seal guard does not know the second tag yet.
+2. *R1 with a t between 1 and 2.* The spec names t >= 2 and t < 1. The draft proposes no
+   automatic decision there: a written one by the owner, and a stop without it.
+3. *What R2 compares.* The draft proposes the cost under model b with fees, the
+   pessimistic end. Both numbers of the opening-range half were already known when that
+   line was drafted (3.55 points of cost, 13.63 of gross mean), and the draft says so.
+
+**Sequence proposed before the tag.** The owner settles section 12. The three readout
+scripts are then written against synthetic data and committed, so that the tag freezes
+them. The owner signs and tags. Each readout runs once, its ledger row first.
+
+**The config file.** `configs/study.yaml` holds the same parameters for code to read. A
+test checks it against the code's defaults (range-unit window, the two rules, the tick
+floor, the lag rule), against the partition file, and that it says "frozen" exactly when
+the document no longer says DRAFT.

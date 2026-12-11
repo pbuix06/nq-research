@@ -11,8 +11,9 @@ is under custody and the spread is measured by half-hour (docs/COSTS.md). Both r
 through a session-loop backtester with two fill models; on the quote year a stop at the
 opening-range level fills a median of 9 ticks from it under the pessimistic one. What
 each confirmatory test can detect is worked out in docs/POWER.md, and the three controls
-are built and calibrated on synthetic data. No confirmatory statistic has been computed
-and nothing is pre-registered yet.
+are built and calibrated on synthetic data. `PREREGISTRATION.md` is a draft with 22 open
+choices for the owner. No confirmatory statistic has been computed and nothing is
+pre-registered yet.
 
 ## The question
 
@@ -51,6 +52,8 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, power and minimum detectable effect, each pinned to a reference in tests; the three controls (sign randomisation, time-shifted range, shuffled predictor), calibrated on synthetic martingales |
 | `docs/POWER.md` | Sample sizes, the spread of the opening-range payoff in range units, and what each test can detect |
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
+| `PREREGISTRATION.md` | The claims, definitions, tests, gates and readout rules. A draft until the owner signs and tags it |
+| `configs/study.yaml` | The same parameters in the form code reads; a test keeps it in step with the code defaults and the partitions |
 | `ledger/` | Inventory of trials run before this repository existed |
 | `TRIAL_LEDGER.jsonl` | The ledger itself |
 | `DECISIONS.md` | Engineering decisions, dated, with reasons |
