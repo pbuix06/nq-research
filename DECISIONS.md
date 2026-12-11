@@ -586,3 +586,43 @@ not make.
 table without filling anything; `QuoteTape` carries sizes for it. Tests: 19 for the quote
 model, among them fills worked by hand, "b never better than a" on random tapes, and the
 measurement against a hand-worked sweep. Suite: 358 passed, 1 expected failure.
+
+## D-032 The audit numbers of D-031 under committed code (2026-12-11)
+Closing a loose end of D-031: the owner's run of `scripts/compare_fill_models.py` from
+clean commit `3eed6f2` gave the same output as the VM run, line for line. The table that
+run wrote was checked once more: 41 further sessions, none among the 41 checked earlier,
+recomputed from the quote files with separate code; no difference in six fields.
+
+**Why this entry.** D-031 and the two documents quote numbers that came from one-off
+scripts written during the audit. The rule here is that reported numbers come from
+committed code on a clean tree. Two additions put them there. No number changed.
+
+- **Where the bars cut the minute.** `imom.data.minute_cut` (`check_minute_cut`,
+  `measure_minute_cut`), run at the end of `scripts/validate_quotes.py`, report
+  `_minute_cut.json` beside the quotes. For every pair of neighbouring minutes in which
+  the records hold k contracts more than the bar and then k fewer, it asks whether the k
+  contracts are exactly the first minute's last records and how long before the
+  minute's end they are stamped. It runs twice, on cash hours and with two minutes
+  either side, because a pair across the open or the close is invisible to the first.
+  It reproduces every count of that paragraph in docs/DATA_QUALITY.md: 892 minutes
+  differing in volume, 355 pairs, 2 the other way, 178 left over, 354 exact, median 0.293
+  milliseconds; with two minutes either side 1,046, 502, 2 and 38. New from it: with two
+  minutes either side the last trade differs from the bar's close in 397 minutes, 369 of
+  them in pairs and 367 where the close is the last price before the moved records.
+  A blind spot is written down in the module: a run of three minutes hides its middle
+  one, so the pair counts are a lower bound.
+- **Around the trigger.** `trigger_instant` also returns the time to the next order, the
+  quote that order saw, and the quote before the first order of the last second.
+  `scripts/compare_fill_models.py` prints them and splits model b by how long the stops
+  had been resting. Reproduced: first trade one tick through in 234 of 244; next order
+  1.3 milliseconds later at the median, its quote being model b's fill in 215; the quote
+  17 ticks short of the level a second before; 41, 56 and 147 entries within a second,
+  in the rest of the first minute and later, with medians of 2, 10 and 10 ticks.
+
+**Still from one-off code:** the two 41-session recomputations (checks of the table, not
+results), and the price range of the quote year quoted under D-031's limits (lowest
+trade 21,566.75, highest 30,968.00 in the bars).
+
+A data check and a cost measurement, as declared in D-031: no payoff, no trial row.
+Tests: 9 for the minute check (six minutes worked by hand, the blind spot, a pair across
+the open), and the new fields of `trigger_instant` in the hand-worked sweeps.

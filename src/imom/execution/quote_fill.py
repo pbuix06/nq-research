@@ -122,6 +122,9 @@ class TriggerInstant:
     first_through: float  # price of the first record strictly through the level (uses the file's order)
     average_through: float  # average price, weighted by size, of the records strictly through the level
     worst: float  # the price furthest through the level
+    ns_to_next: int | None  # time from this instant to the next record; None if there is none
+    next_quote: float | None  # the quote on the stop's side shown before the next record that has a usable one
+    quote_second_before: float | None  # the same quote before the first order of the last second up to the trigger
 
 
 def trigger_instant(tape: QuoteTape, side: str, level: float, start_ns: int, end_ns: int) -> TriggerInstant | None:
@@ -135,6 +138,9 @@ def trigger_instant(tape: QuoteTape, side: str, level: float, start_ns: int, end
     e_lo, e_hi = tape.instant(i)
     prices, sizes = tape.price[e_lo:e_hi], tape.size[e_lo:e_hi]
     beyond = prices > level if buying else prices < level
+    quote = tape.ask if buying else tape.bid
+    after = tape.next_usable(e_hi)
+    before = tape.next_usable(tape.first_at_or_after(int(tape.ts[i]) - 1_000_000_000))
     return TriggerInstant(
         ts=int(tape.ts[i]),
         records=e_hi - e_lo,
@@ -142,6 +148,9 @@ def trigger_instant(tape: QuoteTape, side: str, level: float, start_ns: int, end
         first_through=float(tape.price[i]),
         average_through=float((prices[beyond] * sizes[beyond]).sum() / sizes[beyond].sum()),
         worst=float(prices.max() if buying else prices.min()),
+        ns_to_next=int(tape.ts[e_hi] - tape.ts[i]) if e_hi < len(tape) else None,
+        next_quote=float(quote[after]) if after is not None else None,
+        quote_second_before=float(quote[before]) if before is not None and before < e_hi else None,
     )
 
 

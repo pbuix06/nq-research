@@ -75,10 +75,17 @@ def test_the_triggering_instant_is_measured_without_filling_anything():
     assert (seen.ts, seen.records, seen.contracts) == (T0 + 900 * MS, 4, 14)
     assert (seen.first_through, seen.worst) == (98.75, 98.25)
     assert seen.average_through == pytest.approx((3 * 98.75 + 98.25) / 4)
+    # Around it: the next order comes 50 ms later and saw a bid of 98.00; the first order of the last second saw 99.25.
+    assert (seen.ns_to_next, seen.next_quote, seen.quote_second_before) == (50 * MS, 98.0, 99.25)
     # A buy stop at 101.00 over the sweep used above: 101.25, 101.50, 101.25 in one instant, one contract each.
     seen = trigger_instant(tape(SWEEP), "buy", 101.0, T0, T0 + NS_PER_MINUTE)
     assert (seen.ts, seen.records, seen.contracts, seen.first_through, seen.worst) == (T0 + 3000 * MS, 3, 3, 101.25, 101.50)
     assert seen.average_through == pytest.approx(304.0 / 3)
+    # The record at 2000 ms is the first of the last second; its ask was 101.00. The next one shows 101.75.
+    assert (seen.ns_to_next, seen.next_quote, seen.quote_second_before) == (1000 * MS, 101.75, 101.00)
+    # Nothing after the instant, and nothing else in its last second: the instant's own quote is the one before.
+    alone = trigger_instant(tape(SWEEP[2:5]), "buy", 101.0, T0, T0 + NS_PER_MINUTE)
+    assert (alone.ns_to_next, alone.next_quote, alone.quote_second_before) == (None, None, 101.00)
     # No trade through the level in the window: nothing to measure.
     assert trigger_instant(tape(SWEEP), "buy", 101.0, T0, T0 + 2500 * MS) is None
     assert trigger_instant(tape(SWEEP), "sell", 99.0, T0, T0 + NS_PER_MINUTE) is None

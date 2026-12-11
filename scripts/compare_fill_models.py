@@ -9,7 +9,8 @@ measurement: no payoff is computed, printed or stored (DECISIONS D-031).
 
 For every stop entry it also reports what the records at the triggering instant say: how
 far the first trade went through the level, the average price of everything that traded
-through it at that instant, and the worst price of the instant.
+through it at that instant, and the worst price of the instant; where the quote stood a
+second earlier and at the next order; and how long the orders had been resting.
 
 Writes data/curated/cost_tables/NQ/fill_gap.parquet (one row per session: gaps, side,
 times; no prices) and _fill_gap.json.
@@ -76,6 +77,7 @@ def main() -> int:
     for runs in (a_runs, b_runs):
         check_accounting(build_trades(runs, run_id="fill-gap", instrument=instrument), account(runs, instrument=instrument))
 
+    rule, sessions_by_day = OrbStrategy(), {s.session_date: s for s in infos}
     kinds: Counter[str] = Counter()
     rows = []
     for a, b in zip(a_runs, b_runs, strict=True):
@@ -100,8 +102,10 @@ def main() -> int:
             raise RuntimeError(f"{a.session_date}: the measured instant is not the one model b filled at")
         last_trade = float(tape.price[tape.first_at_or_after(a_out.ts) - 1])  # the last trade before the close, exchange time
 
-        def beyond(px: float, level: float = a_in.px, sign: int = direction) -> float:
-            return (px - level) * sign / instrument.tick_size  # ticks beyond the level
+        def beyond(px: float | None, level: float = a_in.px, sign: int = direction) -> float | None:
+            return None if px is None else (px - level) * sign / instrument.tick_size  # ticks beyond the level
+
+        placed_ns = sessions_by_day[a.session_date].open_ns + rule.range_minutes * NS_PER_MINUTE
         rows.append(
             {
                 "session_date": a.session_date,
@@ -117,6 +121,10 @@ def main() -> int:
                 "instant_worst_ticks": beyond(seen.worst),
                 "instant_records": seen.records,
                 "instant_contracts": seen.contracts,
+                "next_order_ms": None if seen.ns_to_next is None else seen.ns_to_next / 1e6,
+                "next_quote_ticks": beyond(seen.next_quote),
+                "quote_second_before_ticks": beyond(seen.quote_second_before),
+                "entry_seconds_after_placing": (b_in.ts - placed_ns) / 1e9,
                 "exit_gap_ticks": (a_out.px - b_out.px) * direction / instrument.tick_size,
                 "exit_gap_vs_last_trade_ticks": (last_trade - b_out.px) * direction / instrument.tick_size,
                 "forced_exit": a.forced_exit or b.forced_exit,
@@ -133,6 +141,12 @@ def main() -> int:
         "entry 10:00 to 10:30": table.filter(pl.col("entry_half_hour") == "10:00"),
         "entry 10:30 to 12:00": table.filter(pl.col("entry_half_hour").is_in(["10:30", "11:00", "11:30"])),
         "entry after 12:00": table.filter(pl.col("entry_half_hour") >= "12:00"),
+    }
+    waited = pl.col("entry_seconds_after_placing")
+    by_wait = {
+        "within a second": table.filter(waited < 1),
+        "rest of the first minute": table.filter((waited >= 1) & (waited < 60)),
+        "later": table.filter(waited >= 60),
     }
     state = git_state(REPO)
     report = {
@@ -152,6 +166,14 @@ def main() -> int:
         "instant_worst_ticks": stats(table["instant_worst_ticks"].to_list()),
         "instant_records": stats(table["instant_records"].to_list()),
         "instant_contracts": stats(table["instant_contracts"].to_list()),
+        "first_trade_exactly_one_tick_through": table.filter(pl.col("first_trade_through_ticks") == 1).height,
+        "next_order_ms": stats(table["next_order_ms"].drop_nulls().to_list()),
+        "next_quote_is_the_fill_of_b": table.filter(pl.col("next_quote_ticks") == pl.col("entry_gap_ticks")).height,
+        "quote_second_before_ticks": stats(table["quote_second_before_ticks"].drop_nulls().to_list()),
+        "entry_gap_ticks_by_time_resting": {
+            name: {**stats(g["entry_gap_ticks"].to_list()), "instant_records_median": g["instant_records"].median()}
+            for name, g in by_wait.items() if g.height
+        },
         "entry_gap_ticks_by_time": {name: stats(part["entry_gap_ticks"].to_list()) for name, part in groups.items() if part.height},
         "entry_gap_shares": {
             "exactly 1 tick": sum(1 for v in entry if v == 1) / len(entry),
@@ -185,6 +207,13 @@ def main() -> int:
     r, c = report["instant_records"], report["instant_contracts"]
     print(f"  at the triggering instant: {r['median']:.0f} records and {c['median']:.0f} contracts at the median, "
           f"{r['max']:.0f} records and {c['max']:.0f} contracts at most")
+    print(f"  first trade through exactly one tick beyond the level: {report['first_trade_exactly_one_tick_through']} of {table.height}")
+    print(f"  the next order comes {report['next_order_ms']['median']:.1f} ms later at the median; "
+          f"the quote it saw is model b's fill in {report['next_quote_is_the_fill_of_b']} of {table.height}")
+    print(f"  a second before the trigger the quote stood {-report['quote_second_before_ticks']['median']:.0f} ticks short of the level at the median")
+    print("  model b by how long the orders had been resting when the level went (placed at 10:00:00):")
+    for name, d in report["entry_gap_ticks_by_time_resting"].items():
+        print(line("  " + name, d) + f"   records in the instant, median {d['instant_records_median']:.0f}")
     print("Market exit at the close: ticks worse under model b")
     print(line("than the bar's close", report["exit_gap_ticks"]))
     print(line("than the last trade", report["exit_gap_vs_last_trade_ticks"]))

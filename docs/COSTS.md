@@ -115,6 +115,9 @@ Stop entry, ticks beyond the level:
 | Worst price of that instant | 8 | 11.80 | 26 | 56 | 74 |
 | Model b | 9 | 11.97 | 26 | 56 | 75 |
 
+By how long the two stops had been resting when the level went (they are placed at
+10:00:00):
+
 | Entry | Sessions | Model b, median | Mean | Fills in the instant, median |
 | --- | ---: | ---: | ---: | ---: |
 | Within a second of 10:00:00 | 41 | 2 | 4.71 | 5 |

@@ -76,7 +76,7 @@ uv run python scripts/check_rolls.py            # continuous series vs per-contr
 uv run python scripts/reproduce_october.py      # opening-range rule on 2022-2026; recorded in the ledger first
 uv run python scripts/adopt_legacy_nq_quotes.py # once: copy the legacy NQ trade-and-quote files into data/raw/ (1.1 GB)
 uv run python scripts/build_quotes.py           # rebuild data/curated/quotes_l1, one file per trade date
-uv run python scripts/validate_quotes.py        # quote checks, and quotes against the bars
+uv run python scripts/validate_quotes.py        # quote checks, quotes against the bars, and where the bars cut the minute
 uv run python scripts/build_cost_tables.py      # spread and crossing cost per session and half-hour
 uv run python scripts/build_session_features.py # range unit on the development window (returns only after the tag)
 uv run python scripts/show_costs.py             # what a round trip costs under each cost model

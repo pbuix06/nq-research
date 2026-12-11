@@ -5,6 +5,10 @@
 
 Cash hours of every stock-exchange session in the quotes' date range. Prints counts and
 the sessions that miss a line; never a price series.
+
+Then the bars are compared with the records minute by minute, to see whether the bars cut
+the minute where the exchange's clock does (`imom.data.minute_cut`; docs/DATA_QUALITY.md).
+Writes `_validation.json` and `_minute_cut.json` beside the quotes.
 """
 
 from __future__ import annotations
@@ -14,11 +18,32 @@ from pathlib import Path
 
 import polars as pl
 
-from imom.data import SealGuard, load_partitions, validate_quotes
+from imom.data import SealGuard, load_partitions, measure_minute_cut, validate_quotes
 from imom.ledger import Ledger
 
 REPO = Path(__file__).resolve().parents[1]
 TICKS = {"NQ": 0.25}
+
+
+def cut_lines(label: str, c: dict) -> list[str]:
+    lead = c["lead_ms"]
+    out = [
+        f"    {label}: {c['n_minutes']:,} minutes compared; volume differs in {c['n_volume_differs']:,}",
+        f"      pairs of neighbouring minutes, k contracts more in the records in the first and k fewer in the second: {c['n_pairs_later']:,}; "
+        f"the reverse: {c['n_pairs_earlier']:,}; minutes in no pair: {c['n_unpaired']:,}",
+        f"      pairs where the k contracts are exactly the first minute's last records: {c['n_pairs_exact']:,}",
+    ]
+    if lead["n"]:
+        out.append(
+            f"      those records are stamped before the minute's end by: median {lead['median']:.3f} ms, 90th {lead['p90']:.3f}, "
+            f"99th {lead['p99']:.3f}, longest {lead['max']:.3f}; under 1 ms {lead['share_under_1_ms']:.1%}, under 5 ms {lead['share_under_5_ms']:.1%}"
+        )
+    out += [
+        f"      last trade differs from the bar's close in {c['n_last_differs']:,} minutes: {c['n_last_differs_in_pairs']:,} in pairs, "
+        f"{c['n_last_explained']:,} where the close is the last price before the moved records",
+        f"      highest or lowest trade differs from the bar's in {c['n_range_differs']:,} minutes: {c['n_range_differs_in_pairs']:,} in pairs",
+    ]
+    return out
 
 
 def main() -> int:
@@ -48,6 +73,10 @@ def main() -> int:
         print(f"  sessions missing a line: {len(problems)}  {dict(Counter(p for x in problems for p in x['problems']))}")
         for x in problems[:40]:
             print(f"    {x['session_date']}  {'; '.join(x['problems'])}")
+        cut = measure_minute_cut(root, guard=guard, data_root=REPO / "data", sessions=sessions, repo_root=REPO)
+        print(f"  bars against records, minute by minute, {cut['n_sessions']} sessions (do the bars cut the minute where the exchange's clock does?)")
+        for text in cut_lines("cash hours", cut["cash_hours"]) + cut_lines(f"with {cut['pad_minutes']} minutes either side", cut["padded"]):
+            print(text)
         print(f"  code commit {r['code_commit']} (uncommitted changes: {r['code_dirty']})")
     return 0
 

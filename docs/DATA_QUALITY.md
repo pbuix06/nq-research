@@ -149,7 +149,8 @@ in the range has a quote file.
   matches exactly, and in 97,707 the highest and lowest trade match the bar. The four
   roll-switch sessions agree to within 5 contracts. Two different contracts would differ in
   price in every minute.
-- **Bars and quote file cut the minute a moment apart** (found 2026-12-11, DECISIONS D-031).
+- **Bars and quote file cut the minute a moment apart** (found 2026-12-11, DECISIONS D-031;
+  printed by `scripts/validate_quotes.py`, report `_minute_cut.json`, code `imom.data.minute_cut`).
   892 minutes differ in volume, mostly by one or two contracts. 710 of them are 355
   neighbouring pairs: the quote file has some contracts more in one minute and exactly as
   many fewer in the next (2 further pairs run the other way). In 354 of the 355 the surplus
@@ -160,15 +161,20 @@ in the range has a quote file.
   this way: most of the 178 left over in cash hours pair with a minute just outside it.
   - The bar's close is therefore not always the last trade of its minute by the exchange's
     clock. The last price differs in 385 minutes; 278 are in such pairs, and in 276 of
-    those the bar's close is the last price before the moved trades.
+    those the bar's close is the last price before the moved trades. With two minutes
+    either side: 397 minutes, 369 in pairs, 367 with that close.
   - 29 of the 33 minutes (in 30 sessions) that differ in high or low by 1 to 12 ticks are
-    in such pairs too.
+    in such pairs too; with two minutes either side, 31 of 34.
+  - A blind spot of the check: a minute that takes contracts from the one before and hands
+    as many on to the one after agrees in volume, so such a run counts as two minutes
+    without a pair. The pair counts are a lower bound.
   - A likely cause: the vendor builds bars on the time it received a trade, not the time
     the exchange matched it. Not checked: the legacy files carry no receipt time.
   - Effect on the study: a few milliseconds at each minute boundary. The bars stay the
     study's series; nothing is changed or dropped.
-- **Not explained.** The 38 minutes that differ in volume without such a pair, and 4 of the
-  33 high or low differences. In 13 sessions more than 0.01% of orders start away from the
+- **Not explained.** Counting two minutes either side: the 38 minutes that differ in volume
+  without such a pair, 28 of the 397 last-price differences and 3 of the 34 high or low
+  differences. In 13 sessions more than 0.01% of orders start away from the
   quote; 10 of them fall in the days up to a quarterly roll switch (2025-09-17, 2025-12-15,
   2025-12-16, 2026-03-16, 2026-03-17, and five sessions from 2026-06-11 to 2026-06-17).
   The cause is not established.
