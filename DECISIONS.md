@@ -422,3 +422,49 @@ trade for trade on the nine hand-worked sessions and on random tapes. `Fill` car
 3. Which spread column the measured model uses. The two differ by at most 0.008 points a
    round trip. Proposed: by second, since the study's orders are sent at clock times.
 4. The stop allowance until R2 measures real stop fills. Proposed: the spec's one tick.
+
+## D-030 Session-loop backtester; the cross-check on the development window, declared first (2026-12-11)
+Task C9: `imom.backtest` (`run`, `run_session`, `build_trades`, `account`,
+`check_accounting`), `scripts/check_engine.py`.
+
+**Declared before it is run.** The spec's cross-implementation test puts the opening-range
+rule through the engine on development data and compares it with the vectorised
+reference. D-025 said no further run of this rule on 2022-2026 without an entry first;
+this is that entry. What is run: `OrbStrategy` with the bar fill model on the series and
+sessions of trial T0002 (vendor NQ.v.0; full days with all 390 bars; roll-switch sessions
+left out; 2022-01-03 to 2026-06-16), unchanged. What is compared, session by session,
+against `orb_reference.first_break_trades`: the outcome, the entry bar, the entry price,
+the exit price, and the payoff to 1e-9. What the script prints: how many sessions agree,
+the largest difference found, and the outcome counts beside those T0002 already recorded.
+It prints no mean, no t and no payoff, and it writes no trade table. It tests the code,
+not the market, so it is not a trial. If the two disagree, the cause is found before
+anything else is run.
+
+**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
+commit is the one that counts. 1,091 of 1,091 sessions agree. Largest difference in entry
+price, exit price and payoff: 0. Outcome counts equal those recorded for T0002: 573 long,
+514 short, 4 without a break, 0 void. 1,087 trades, none closed by the engine. Both
+accounting identities hold on the run.
+
+**How the engine works.** For every bar: resting orders are run against it first; then
+the rule is shown the finished bar; then its market orders fill at that instant and its
+stops start resting. Every session gets a fresh rule. At the close resting orders are
+dropped; a position the rule left open is closed at the last bar's close and the session
+is marked `forced_exit`.
+
+**Accounting.** `build_trades` pairs fills into round trips and prices each in points,
+dollars and range units. `account` adds up the same run a second way, fill by fill,
+knowing nothing about trades. `check_accounting` asserts the spec's two identities: net =
+gross - cost on every trade, and the trades add up to the change in equity (to a millionth
+of a dollar; sums use exact summation). A rule that adds to a position or closes part of
+one is refused: neither rule does, and silently mis-pairing fills would be worse.
+
+**Beyond the spec's `trades_sim` columns:** qty, the kind of order on each side, the cost
+model's name, `gapped`, `forced_exit`, and the result in points and dollars beside range
+units. `Fill` gained `kind`, because a stop and a market order are charged differently.
+
+**Tests.** Sixteen synthetic sessions with ten trades worked by hand to the tick (nine
+opening-range sessions, seven close-momentum sessions, the latter in range units); both
+identities, also on random tapes; tampered tables and a lost fill are caught; doubling
+every cost never improves a trade; two runs give byte-identical tables; a position left
+open is closed and flagged; a rule that looks ahead stops the run.

@@ -46,6 +46,7 @@ class Fill:
     qty: int
     fee_usd: float
     model: str
+    kind: Literal["market", "stop"] = "market"  # the kind of order it came from
     reason: str = ""
     gapped: bool = False  # a stop whose bar opened beyond the level: this price was not available
 
@@ -81,7 +82,7 @@ class BarFillModel:
         """Fill a market order decided at the end of `bar`."""
         if order.kind != "market":
             raise ValueError(f"not a market order: {order.kind}")
-        return Fill(bar.ts_end, order.side, bar.close, order.qty, self._fee(order.qty, on), self.name, order.reason)
+        return Fill(bar.ts_end, order.side, bar.close, order.qty, self._fee(order.qty, on), self.name, "market", order.reason)
 
     def resting(self, orders: Sequence[OrderSpec], bar: Bar, on: date) -> RestingOutcome:
         """Run the resting stop orders against one bar. Orders must have been placed before it."""
@@ -98,7 +99,8 @@ class BarFillModel:
                 voided.append(order)
             elif triggered:
                 gapped = bar.open > order.trigger_px if order.side == "buy" else bar.open < order.trigger_px
-                fill = Fill(bar.ts_open, order.side, order.trigger_px, order.qty, self._fee(order.qty, on), self.name, order.reason, gapped)
+                fee = self._fee(order.qty, on)
+                fill = Fill(bar.ts_open, order.side, order.trigger_px, order.qty, fee, self.name, "stop", order.reason, gapped)
                 fills.append((order, fill))
             elif in_pair == 1:
                 cancelled.append(order)

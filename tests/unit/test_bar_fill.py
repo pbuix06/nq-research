@@ -11,12 +11,11 @@ from test_orb_reference import CASES, DAYS, frame
 from test_orb_reference import session_bars as flat_session
 from test_strategies import calendar_for, random_walk_sessions
 
+from imom.backtest import run
 from imom.core import NS_PER_MINUTE, Bar, OrderSpec
 from imom.costs import FeeSchedule
 from imom.execution import BarFillModel, triggers
-from imom.features import FeatureBook
-from imom.strategy import Levels, OrbStrategy, bars_from_frame, first_break, first_break_trades, sessions_from_calendar
-from imom.strategy.replay import ReplayContext
+from imom.strategy import Levels, OrbStrategy, first_break, first_break_trades, sessions_from_calendar
 
 REPO = Path(__file__).resolve().parents[2]
 FEES = FeeSchedule.load(REPO / "configs" / "fees.yaml")
@@ -94,36 +93,14 @@ def test_only_stop_orders_can_rest():
         BarFillModel("NQ").resting([OrderSpec("buy", 1, "limit", limit_px=99.0)], bar(), DAY)
 
 
-# ---- whole sessions: the rule, this fill model and a plain loop, against the vectorised reference ----
-
-def run_session(day_bars: pl.DataFrame, session, model: BarFillModel):
-    """Resting orders see each bar first; then the rule sees the finished bar; market orders fill at its close."""
-    state = {"position": 0}
-    ctx = ReplayContext(session, FeatureBook(), lambda now: state["position"])
-    strategy, working, fills = OrbStrategy(), [], []
-    for b in bars_from_frame(day_bars):
-        out = model.resting(working, b, session.session_date)
-        for _, fill in out.fills:
-            state["position"] += fill.signed_qty
-            fills.append(fill)
-        working = list(out.working)
-        for order in strategy.on_bar(b, ctx.at(b.ts_end)):
-            if order.kind == "market":
-                fill = model.market(order, b, session.session_date)
-                state["position"] += fill.signed_qty
-                fills.append(fill)
-            else:
-                working.append(order)
-    return fills, state["position"]
-
+# ---- whole sessions: the rule, this fill model and the engine, against the vectorised reference ----
 
 def trades_by_session(bars: pl.DataFrame, calendar: pl.DataFrame, model: BarFillModel):
+    """The rule and this fill model through the engine's session loop: the fills of each session."""
     result = {}
-    for session, row in zip(sessions_from_calendar(calendar), calendar.sort("session_date").iter_rows(named=True), strict=True):
-        day_bars = bars.filter((pl.col("ts_open") >= row["rth_open_ts"]) & (pl.col("ts_open") < row["rth_close_ts"]))
-        fills, position = run_session(day_bars, session, model)
-        assert position == 0 and len(fills) in (0, 2)  # flat at the close; one round trip at most
-        result[session.session_date] = fills
+    for outcome in run(OrbStrategy, model, bars, sessions_from_calendar(calendar)):
+        assert len(outcome.fills) in (0, 2) and not outcome.forced_exit  # one round trip at most, closed by the rule
+        result[outcome.session_date] = list(outcome.fills)
     return result
 
 
