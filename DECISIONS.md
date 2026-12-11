@@ -325,3 +325,51 @@ first one catches it.
 sessions have no range unit, because the sessions before them belong to another
 partition. For 2022 that is January, whose unit would need December 2021, which is
 sealed. After the tag the build can run across the boundary.
+
+## D-028 The two rules in event-driven form; how a rule is driven (2026-12-11)
+Tasks C3, C4, C5: `imom.core` (types), `imom.features.FeatureBook`, and in `imom.strategy`
+the opening-range detector, `OrbStrategy`, `CloseMomentumStrategy` and a decision replay.
+Synthetic tapes only; no market data was read in this step.
+
+**How a rule is driven.** These conventions are fixed now because the rules are written
+against them; the fill models (C7, C8) and the engine (C9) must honour them.
+- `on_bar` is called when a bar has ended; the decision time is that bar's end.
+- A market order is executed at that instant. The bar fill model prices it at the close
+  of the bar that just ended, which is the spec's P(t).
+- A stop order rests from that instant and can be triggered only by later bars.
+- Orders sharing an `oco` name cancel each other. Two of them triggering inside one bar
+  is settled by the fill model; the bar model voids both, the rule's "both sides in one
+  bar voids the day".
+- Resting orders do not survive the session close. If a rule holds a position and the
+  bar ending at the close is missing, the engine closes the position and flags the session.
+
+**The opening-range rule places its stops at 10:00 and never sees the bar that fills
+them.** The alternative, emitting the stop on the bar that broke the level, is shorter and
+gives the same trades, but it lets a rule look at a bar before "placing" the order that
+fills inside it, and no truncation test can see inside a bar. Committing the orders
+beforehand removes the question.
+
+**Two additions to the spec's interface, and one omission.** `Context.session()`: a rule
+must know when its session opens and closes. `OrderSpec.oco`: needed for the pair of
+stops. No pydantic: plain dataclasses with their own checks, so no new dependency.
+
+**Feature access is guarded in one place.** `FeatureBook.get` raises `LookaheadError` when
+a feature is stamped later than the asking time, and `FeatureMissingError` when it does
+not exist for the session. The rules treat the second as "no trade" and never catch the
+first. The spec's planted-leak test passes.
+
+**Readings, for the pre-registration (owner's).**
+1. The opening range needs all 30 of its bars. If one is missing the session gets no orders.
+2. Close momentum does not trade when r_rod is exactly zero or does not exist.
+3. Already raised in D-024: a bar that breaks both sides voids the day. This cannot be
+   traded as written. With two resting stops a live account would be filled on whichever
+   side came first and would hold that position. Bars cannot tell which came first, so
+   the backtest drops the day. It happened on 0 of 1,108 sessions in 2022-2026; the count
+   for 2010-2021 is unknown. With quotes (fill model b) the order can be resolved.
+
+**Checks.** The detector's golden cases (break up, break down, both, none, a touch). The
+rule's levels plus the detector agree with `orb_reference` on its nine hand-worked
+sessions and on random tapes that reach all four outcomes. Decisions of both rules are
+unchanged when later bars are removed; for close momentum the features are rebuilt from
+the truncated bars as well. The comparison against the reference on the development
+window is left to C9, where the spec puts it.

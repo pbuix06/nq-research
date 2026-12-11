@@ -1,5 +1,6 @@
 """Features: quantities a rule or a regression may use, each with the time it becomes known."""
 
+from .book import FeatureBook
 from .build import PREREGISTRATION_TAG, FeaturePolicyError, build_session_features
 from .session import (
     DEFAULT_WINDOW,
@@ -21,6 +22,7 @@ __all__ = [
     "PREREGISTRATION_TAG",
     "RANGE_UNIT",
     "RETURN_FEATURES",
+    "FeatureBook",
     "FeaturePolicyError",
     "build_session_features",
     "session_features",

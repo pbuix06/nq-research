@@ -38,7 +38,8 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `docs/COSTS.md` | The quoted spread by half-hour, measured from one year of NQ quotes |
 | `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
 | `src/imom/costs/` | Quoted spread and crossing cost per session and half-hour, from the trade-and-quote records |
-| `src/imom/strategy/orb_reference.py` | The opening-range first-break rule as a short vectorised reference, with hand-worked test cases |
+| `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
+| `src/imom/strategy/` | The two rules in event-driven form (`OrbStrategy`, `CloseMomentumStrategy`), the opening-range detector, a decision replay for look-ahead tests, and `orb_reference`, the short vectorised version the engine must match |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
 | `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, each pinned to a reference in tests |
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
