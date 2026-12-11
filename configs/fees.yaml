@@ -1,0 +1,43 @@
+# Fees per contract and per side, in US dollars.
+#
+# Dated check: every number below was read from the pages listed under `sources` on the
+# date in `checked_on`. Re-check before the pre-registration tag and whenever a readout is run.
+#
+# Status: PROPOSED. Broker, volume tier and contract are cost assumptions; the owner
+# confirms them in the pre-registration (DECISIONS D-029).
+#
+# How the schedule is applied (imom.costs.fees.FeeSchedule):
+#   - a trade dated on or before `checked_on` pays the fees in force on `checked_on`.
+#     Today's fees are applied to all of history; there is no fee history here.
+#   - a later trade pays the entry in force on its own date.
+checked_on: 2026-12-11
+broker: Interactive Brokers
+plan: >-
+  US futures, lowest volume tier (up to 1,000 contracts a month). Tiered and Fixed
+  pricing charge the same commission at this tier; exchange and regulatory fees are
+  passed through at non-member rates under both.
+status: proposed
+sources:
+  - what: commission per contract (0.85 standard futures, 0.25 micro futures) and a worked example for one ES contract
+    url: https://www.interactivebrokers.com.sg/en/index.php?f=49560
+  - what: CME exchange fee passed through to non-members (NQ 1.38, MNQ 0.35) and the regulatory fee (0.01)
+    url: https://investors.interactivebrokers.com/en/accounts/fees/CME.php
+  - what: NFA assessment fee, 0.01 per side from 2026-07-01, 0.02 per side from 2027-07-01
+    url: https://www.nfa.futures.org/faqs/members/nfa-assessment-fees.html
+not_checked: >-
+  CME's own fee schedule (cme-fee-schedule-2026-10-01.pdf) could not be read reliably by
+  the tool used for this check, so the exchange fees rest on the broker's pass-through
+  page. On that page the NQ row reads "1.386" and the micro row "0.353": the last digit
+  is taken to be a footnote mark (footnotes 6 and 3), because the same page's regulatory
+  fee reads "0.011" with footnote 1 and the broker's worked example spells out 1.38 for ES.
+schedule:
+  - effective_from: 2026-07-01
+    regulatory: 0.01
+    contracts:
+      NQ: {commission: 0.85, exchange: 1.38}
+      MNQ: {commission: 0.25, exchange: 0.35}
+  - effective_from: 2027-07-01
+    regulatory: 0.02
+    contracts:
+      NQ: {commission: 0.85, exchange: 1.38}
+      MNQ: {commission: 0.25, exchange: 0.35}

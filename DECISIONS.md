@@ -373,3 +373,52 @@ sessions and on random tapes that reach all four outcomes. Decisions of both rul
 unchanged when later bars are removed; for close momentum the features are rebuilt from
 the truncated bars as well. The comparison against the reference on the development
 window is left to C9, where the spec puts it.
+
+## D-029 Fee table, cost models and the bar fill model (2026-12-11)
+Tasks C6 and C7: `configs/fees.yaml`, `imom.costs` (`FeeSchedule`, `TickFloor`,
+`MeasuredSpread`, `TradeCosts`), `imom.execution.BarFillModel`, `scripts/show_costs.py`.
+No bar was read and no payoff computed; the script does arithmetic on the fee table and
+the spread table.
+
+**Fee table, checked 2026-12-11. Status: proposed.** Per contract and side:
+NQ 0.85 commission + 1.38 exchange + 0.01 regulatory = 2.24 dollars; MNQ 0.25 + 0.35 +
+0.01 = 0.61 dollars. Broker: Interactive Brokers, lowest volume tier (up to 1,000
+contracts a month), where Tiered and Fixed pricing are equal. The NQ total equals the
+broker's own worked example for one E-mini contract. The regulatory fee is 0.01 only
+until 2027-06-30 and returns to 0.02 on 2027-07-01; the table holds both entries.
+Not checked against the exchange's own schedule: its PDF could not be read reliably, so
+the exchange fees rest on the broker's pass-through page (details in the file).
+For comparison, the legacy `futures-order-flow` config used 2.64 (NQ) and 0.99 (MNQ) a
+side, with another commission and the earlier regulatory fee.
+
+**Today's fees are applied to all of history.** The study has no fee history and the
+spec defines its cost floor with current fees. A trade dated on or before the check date
+pays the fees in force on the check date.
+
+**Two cost models.** `TickFloor` is the spec's definition: half a tick a side for
+crossing a one-tick spread, one more tick for a stop. `MeasuredSpread` charges half the
+spread measured for the order's half-hour (docs/COSTS.md) plus an allowance for stops.
+It reproduces the table's medians in all 13 half-hours, for either spread column.
+
+**Finding: the spec's floor assumes a one-tick spread and the measured spread is about
+two.** For one NQ contract, fees included: an opening-range round trip costs 0.724 points
+on the floor and 0.90 to 0.97 points measured (with the floor's own one-tick stop
+allowance); a close-momentum round trip 0.474 on the floor and 0.66 measured. The floor
+stays what its name says. What these costs mean against a payoff is readout R2.
+
+**The bar fill model (model a).** A market order fills at the close of the bar that had
+just ended; a stop at its level, by the first later bar that trades strictly through it;
+a cancelling pair with two triggers in one bar is voided. A stop whose bar opened beyond
+the level is still booked at the level and marked `gapped`. Fills are stamped with the
+open of their bar. With `OrbStrategy` and a plain loop it reproduces `orb_reference`
+trade for trade on the nine hand-worked sessions and on random tapes. `Fill` carries
+`side`, `reason` and `gapped` beyond the spec's fields.
+
+**For the owner, in the pre-registration.** None of these has a default in the code.
+1. Broker and tier. Proposed: Interactive Brokers, lowest tier.
+2. Contract for any trading claim: NQ or MNQ. The micro pays less in dollars and 2.7
+   times more in points (0.61 against 0.224 a round trip), and its own spread has not
+   been measured; the spec's experiment for that needs a small quote purchase.
+3. Which spread column the measured model uses. The two differ by at most 0.008 points a
+   round trip. Proposed: by second, since the study's orders are sent at clock times.
+4. The stop allowance until R2 measures real stop fills. Proposed: the spec's one tick.

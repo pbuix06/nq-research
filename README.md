@@ -37,7 +37,9 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `docs/DATA_QUALITY.md` | What the data checks found, including the vendor's gaps |
 | `docs/COSTS.md` | The quoted spread by half-hour, measured from one year of NQ quotes |
 | `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
-| `src/imom/costs/` | Quoted spread and crossing cost per session and half-hour, from the trade-and-quote records |
+| `src/imom/costs/` | Quoted spread per session and half-hour from the trade-and-quote records, the fee table, and the two cost models (tick floor, measured spread) |
+| `src/imom/execution/` | Fill model a: fills decided from bars alone (stops at the level, market orders at the bar's close) |
+| `configs/fees.yaml` | Commission, exchange and regulatory fees per contract and side, with the date they were checked and the sources |
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
 | `src/imom/strategy/` | The two rules in event-driven form (`OrbStrategy`, `CloseMomentumStrategy`), the opening-range detector, a decision replay for look-ahead tests, and `orb_reference`, the short vectorised version the engine must match |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
@@ -74,6 +76,7 @@ uv run python scripts/build_quotes.py           # rebuild data/curated/quotes_l1
 uv run python scripts/validate_quotes.py        # quote checks, and quotes against the bars
 uv run python scripts/build_cost_tables.py      # spread and crossing cost per session and half-hour
 uv run python scripts/build_session_features.py # range unit on the development window (returns only after the tag)
+uv run python scripts/show_costs.py             # what a round trip costs under each cost model
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is

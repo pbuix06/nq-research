@@ -62,3 +62,34 @@ of orders sweep.
   holds the expiring contract, which is less traded.
 - **Quotes are seen only when a trade happens.** The spread during a second without a
   trade is not observed.
+
+## Fees (checked 2026-12-11, proposed)
+Source and dates are in `configs/fees.yaml`. Interactive Brokers, lowest volume tier, US
+dollars per contract and side.
+
+| Contract | Commission | Exchange | Regulatory | A side | Round trip | In points | In ticks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NQ | 0.85 | 1.38 | 0.01 | 2.24 | 4.48 | 0.224 | 0.90 |
+| MNQ | 0.25 | 0.35 | 0.01 | 0.61 | 1.22 | 0.610 | 2.44 |
+
+The regulatory fee returns to 0.02 on 2027-07-01. Today's fees are applied to all of
+history. The exchange fees were read from the broker's pass-through page, not from the
+exchange's own schedule.
+
+## What a round trip costs under each model
+One NQ contract, index points, fees included. Printed by `scripts/show_costs.py`.
+
+- **Tick floor** (the spec's definition): half a tick a side, one more tick for a stop.
+- **Measured**: half the measured spread of the order's half-hour, plus the same one-tick
+  allowance for a stop. The allowance is the floor's figure, not a measurement.
+
+| Trade | Tick floor | Measured, spread at orders | Measured, spread by second |
+| --- | ---: | ---: | ---: |
+| Opening range: stop entry 10:00-10:30, market exit 16:00 | 0.724 | 0.967 | 0.964 |
+| Opening range: stop entry 12:00-12:30 | 0.724 | 0.919 | 0.923 |
+| Opening range: stop entry 15:00-15:30 | 0.724 | 0.902 | 0.910 |
+| Close momentum: market entry 15:30, market exit 16:00 | 0.474 | 0.662 | 0.661 |
+
+The floor assumes a one-tick spread; the measured spread is about two ticks, so the
+measured cost is 25% to 40% above the floor. The two spread columns give the same answer
+to within 0.008 points. MNQ's own spread has not been measured.
