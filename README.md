@@ -36,6 +36,8 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `configs/sessions_xnys.csv` | The frozen session calendar, 2010-2027 |
 | `docs/DATA_QUALITY.md` | What the data checks found, including the vendor's gaps |
 | `docs/COSTS.md` | The quoted spread by half-hour, measured from one year of NQ quotes |
+| `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
+| `src/imom/costs/` | Quoted spread and crossing cost per session and half-hour, from the trade-and-quote records |
 | `src/imom/strategy/orb_reference.py` | The opening-range first-break rule as a short vectorised reference, with hand-worked test cases |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
 | `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, each pinned to a reference in tests |
@@ -70,6 +72,7 @@ uv run python scripts/adopt_legacy_nq_quotes.py # once: copy the legacy NQ trade
 uv run python scripts/build_quotes.py           # rebuild data/curated/quotes_l1, one file per trade date
 uv run python scripts/validate_quotes.py        # quote checks, and quotes against the bars
 uv run python scripts/build_cost_tables.py      # spread and crossing cost per session and half-hour
+uv run python scripts/build_session_features.py # range unit on the development window (returns only after the tag)
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is

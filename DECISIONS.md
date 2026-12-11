@@ -273,3 +273,55 @@ by a few contracts (408 contracts net of 102 million), and in 33 minutes the hig
 differs by 1 to 12 ticks. 1,662 orders start more than a tick from the quote; most of the
 sessions where this is frequent fall in the days up to a roll switch. No session's volume
 is off by more than 0.008%. Listed in the validation report, nothing dropped.
+
+## D-027 Range unit and session returns; returns locked until the tag (2026-12-11)
+Tasks C1 and C2: `imom.features` (`session_frame`, `session_features`,
+`build_session_features`). The two rules (C3 to C5) follow in the next step.
+
+**What was run on market data.** The range unit only, on NQ 2022-01-03 to 2026-06-23:
+1,121 sessions, 9 early closes, 1,112 counting, 1,101 with a unit (from 2022-02-01).
+Every session was recomputed by separate plain-Python code and agrees. Five dates written
+out (session: range unit in index points): 2022-02-01, the first with a unit: 415.125;
+2024-01-10, winter time: 160.125; 2025-07-10, window reaching back across an early close:
+211.375; 2025-12-01, the day after an early close: 459.750; 2026-06-23, the last session:
+417.875. No return was computed from market data; the return formulas ran on synthetic
+tapes only.
+
+**Returns are locked until the pre-registration tag, on every partition.** The partition
+file marks NQ 2022-2026 as open, because it is used up for breakouts. But the spec's
+post-publication test (H2b) and its mechanism test (H3) both include NQ 2022-2026. A table
+of r_rod and r_lh for those years, built before the tag, would put H2b's own data one
+line of code from its test statistic. `build_session_features` therefore refuses
+`with_returns` unless the tag `prereg-v1` exists. This only restricts. Owner to decide at
+pre-registration how the NQ 2022-2026 leg of H2b is treated; the spec already notes that a
+first-against-last half-hour correlation was explored there earlier.
+
+**Readings of points the spec leaves open. Proposals; the owner fixes them in the
+pre-registration.**
+1. A session counts towards the range unit only if it is a full day with all 390 bars.
+   (The spec says "full sessions"; "all bars" is the addition, proposal 1 of D-021.)
+2. "Previous session" is the previous row of the calendar. After an early close, or after
+   a session without a bar ending at 16:00, the next session has no r_rod and no
+   r_overnight. The alternative is to use the early close's 13:00 price; that is a
+   different definition and not what the spec writes. On 2022-2026 this affects the 9
+   sessions that follow an early close.
+3. A price needs the exact bar. No neighbouring bar stands in.
+4. A return exists only if both prices are from the same contract, so the first session
+   on a new contract has no r_rod. This is checked on the bars themselves, not taken
+   from the sessions table.
+5. r_overnight and r_first_half_hour are not defined in the spec. They follow its price
+   rule: previous 16:00 to 09:30, and 09:30 to 10:00, so that r_rod is their sum plus the
+   10:00 to 15:30 move. No primary hypothesis uses them.
+
+**Causality rule adopted.** Whether a feature exists, and its value, depend only on bars
+that ended at or before its `available_at`. So r_rod at 15:30 does not wait to learn
+whether the session will be complete; which sessions enter a sample is the frozen
+session list's job. The range unit is stamped with the close of the previous calendar
+session, the moment "the previous 20 counting sessions" is settled. A property test cuts
+random tapes at random minutes and compares; a second test plants a leak and shows the
+first one catches it.
+
+**Consequence to know.** A partition is built from its own bars. Its first 20 counting
+sessions have no range unit, because the sessions before them belong to another
+partition. For 2022 that is January, whose unit would need December 2021, which is
+sealed. After the tag the build can run across the boundary.
