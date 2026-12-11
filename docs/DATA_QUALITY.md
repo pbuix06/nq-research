@@ -1,8 +1,8 @@
 # Data quality: NQ one-minute bars
 
 Status 2026-12-11. Integrity work only: counts, dates and flagged bars. No return series and
-no statistic about any hypothesis has been computed in the sealed years. Still to do: the
-quote checks (task B8).
+no statistic about any hypothesis has been computed in the sealed years. The quote checks
+(task B8) are in the last section.
 
 ## Dataset
 Databento GLBX.MDP3, `ohlcv-1m`, `NQ.v.0` (continuous, volume roll), fetched 2026-07-03,
@@ -108,3 +108,51 @@ Every cash session among them has all its bars. No such file is on disk for 2010
 2. What to do the day after a gap. The close effect needs the previous session's 16:00
    price; proposed: also drop a session whose previous session is unusable.
 3. The range unit over gaps. Proposed: the median range of the last 20 usable sessions.
+
+## Trades and quotes, 2025-06-23 to 2026-06-23
+Source: 262 legacy files, Databento GLBX.MDP3 `tbbo`, `NQ.v.0`, one per UTC weekday, fetched
+2026-06-22 and 2026-06-24 (file dates), adopted 2026-12-11. They are the legacy code's cut-down table,
+not the vendor's files: no instrument id, sequence number, receive time, action or flags
+(DECISIONS D-026). Report: `data/curated/quotes_l1/NQ/_validation.json`.
+
+**Structure, all hours.** 91,544,661 records in 261 trade dates. Every file is in time order
+and inside its UTC day. No missing value, no zero size. Initiated by the buyer 45,723,997,
+by the seller 45,820,418, not stated 246. Two weekday files (2025-12-25, 2026-01-01) hold
+records only after 18:00 New York, which belong to the next trade date. There is no file for
+Sundays, so the first hours of each Monday trade date are missing; cash hours are complete.
+
+**Cash hours.** 252 sessions (249 full, 3 early closes), 67,977,746 records. Every session
+in the range has a quote file.
+
+| Check | Result | Spec line |
+| --- | --- | --- |
+| Bid at or below ask | 99.999984% of records (11 crossed, none missing, none locked) | 99.99%: met |
+| Side stated | 99.999984% (11 not stated) | 99.99%: met |
+| Prices on the 0.25 grid | all | |
+| Orders starting within one tick of the quote | 99.9972% of 59,972,961 (1,662 further away) | 99.99%, restated for orders: met |
+| Orders starting exactly at the best quote | 99.949% | |
+| Records within one tick of the quote | 95.52% | 99.99% as first written: not met, by construction |
+| Volume against the bars | 102,036,444 against 102,036,036 contracts (+0.0004%) | within 1%: met |
+| Largest gap in any one session | 0.0071% | within 1%: met |
+
+- **Why records sit away from the quote.** One order can fill at several prices. Each price
+  is its own record with the same timestamp, and all of them carry the quote from before
+  the order arrived. 10.87% of records are such later fills. Judged per order, the first
+  fill is at the best quote.
+- **The 11 crossed quotes are the 11 records without a side.** Over all hours, 245 of the
+  246 records without a side have a crossed quote, and no record with a side does. Most
+  are the 18:00 New York opening print. Of the 11 in cash hours, five fall 5 to 10 seconds
+  after 09:30, 10:00 or 14:00 and six at other times. They look like trading resuming after
+  a short pause; that reading is not checked against exchange notices.
+- **Same contract as the bars.** The legacy files do not name the contract. Every one of the
+  97,740 cash-hours minutes exists in both sources. In 96,848 of them the traded volume
+  matches exactly, and in 97,707 the highest and lowest trade match the bar. The four
+  roll-switch sessions agree to within 5 contracts. Two different contracts would differ in
+  price in every minute.
+- **Not explained.** 892 minutes differ in volume, mostly by one or two contracts; 33 minutes
+  in 30 sessions differ in high or low by 1 to 12 ticks. In 13 sessions more than 0.01% of
+  orders start away from the quote; 10 of them fall in the days up to a quarterly roll
+  switch (2025-09-17, 2025-12-15, 2025-12-16, 2026-03-16, 2026-03-17, and five sessions
+  from 2026-06-11 to 2026-06-17). The cause is not established.
+
+Decision this raises (owner's): confirm that spec test 14 is judged per order, not per record.

@@ -85,6 +85,39 @@ def load_bar_structure(
     )
 
 
+def load_quotes(
+    root: str,
+    start: date,
+    end: date,
+    *,
+    purpose: Purpose,
+    guard: SealGuard,
+    data_root: str | Path,
+    hypothesis: str | None = None,
+    verify: bool = True,
+) -> pl.LazyFrame:
+    """Trades with the best bid and ask before each, for trade dates `start` to `end`, both included.
+
+    The table has one file per trade date, so a request never opens a file of a date it
+    was not allowed to see. Same seal and same hash check as `load_bars`.
+    """
+    if purpose == "integrity":
+        raise ValueError("integrity checks never hand out prices; quote checks run on open data with purpose 'dev'")
+    guard.authorize(root=root, start=start, end=end, purpose=purpose, hypothesis=hypothesis)
+
+    folder = Path(data_root) / "curated" / "quotes_l1" / root
+    build = read_build(folder)
+    wanted = [entry for day, entry in sorted(build["files"].items()) if start.isoformat() <= day <= end.isoformat()]
+    if not wanted:
+        raise CurateError(f"no curated {root} quotes between {start} and {end}")
+    paths = [folder / entry["path"] for entry in wanted]
+    if verify:
+        for path, entry in zip(paths, wanted, strict=True):
+            if not path.exists() or sha256_file(path) != entry["sha256"]:
+                raise CurateError(f"{path} is missing or has changed since it was built; rebuild the table")
+    return pl.scan_parquet(paths).filter(pl.col("trade_date").is_between(start, end, closed="both"))
+
+
 def _bar_files(
     root: str, start: date, end: date, *, data_root: str | Path, verify: bool, table: str = "bars_1m"
 ) -> list[Path]:

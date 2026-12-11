@@ -225,3 +225,51 @@ For the pre-registration: the Newey-West t is larger than the plain t in both ru
 pre-registration names, not whichever is larger here.
 No further run of this rule on 2022-2026 is made before the placebo decomposition (R3),
 which needs its own entry first.
+
+## D-026 Quotes under custody, cost tables, and spec test 14 restated (2026-12-11)
+Task B8. Built and run on the development window; no trading rule was run.
+
+**Custody.** The 262 legacy NQ trade-and-quote files were adopted by copy into
+`data/raw/2026-06-24/GLBX.MDP3_tbbo_NQ.v.0_continuous_20250623_20260624` (ledger row 6).
+The two legacy copies (`futures-orderflow-trading` and `futures-order-flow`) are
+byte-identical; one was adopted.
+
+**The files are not the vendor's.** The legacy code saved a cut-down table. Missing:
+instrument id, sequence number, receive time, action, flags. So the spec's `quotes_l1`
+columns cannot all be filled. The curated table has `row` (position in the legacy file)
+instead of a sequence number, and nothing may depend on the order of records inside one
+timestamp. Which contract the records belong to is established by comparison with the
+bars (docs/DATA_QUALITY.md), not read from the file. When quotes are next bought, the
+vendor's own files are kept.
+
+**Folder is `raw`, not `sealed`.** That follows the UTC-date rule of D-011. The last
+file does hold two hours of the 2026-06-24 trade date (22:00 to 24:00 UTC on 23 June),
+which is holdout. The curated table is written one file per trade date, so a development
+request cannot open that file (tested).
+
+**No duckdb.** polars reads one trade date at a time and the whole chain (build, checks,
+cost table) runs in under a minute. The approval in D-014 stays unused.
+
+**Spec test 14 restated: a deviation from the spec, for the owner to confirm.** The spec
+asked for "trade price within one tick of the quote on 99.99% of records". That cannot
+hold and was my error. One order can fill at several prices; each price is reported as
+its own record, and every record carries the quote from before the order arrived.
+Measured: 95.52% of records. The line is restated for orders (records sharing a timestamp
+and a side, judged by their best-priced fill): 99.9972% of 59,972,961 orders start within
+one tick of the quote and 99.949% exactly at it. The other two lines of test 14 hold as
+written: bid at or below ask 99.999984%, side stated 99.999984%.
+
+**Cost tables are a measurement, not a trial.** They describe the market and test no
+hypothesis, so they carry provenance in their build report and get no trial row. The
+cost-floor readout (R2), which sets cost against a payoff, will be a trial.
+
+**Definitions used in the table** (docs/COSTS.md): the unit is the order; half-hours are
+counted from the cash open; the spread is taken both before each order and once per
+clock second; the summary covers full sessions and takes medians across sessions.
+Not decided here: which of these numbers the cost model uses (task C6, owner's decision).
+
+**Not explained.** In 892 of 97,740 minutes the quote file's volume differs from the bar's
+by a few contracts (408 contracts net of 102 million), and in 33 minutes the high or low
+differs by 1 to 12 ticks. 1,662 orders start more than a tick from the quote; most of the
+sessions where this is frequent fall in the days up to a roll switch. No session's volume
+is off by more than 0.008%. Listed in the validation report, nothing dropped.

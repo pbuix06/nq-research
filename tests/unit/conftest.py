@@ -29,6 +29,30 @@ def raw_frame(rows, symbol="NQ.v.0"):
     )
 
 
+def legacy_tbbo_frame(rows):
+    """rows: (UTC 'YYYY-MM-DD HH:MM:SS[.ffffff]', price, size, side, bid_px, ask_px, bid_sz, ask_sz).
+
+    Shaped like the files the legacy code saved: eight columns, the timestamp last.
+    """
+
+    def stamp(text):
+        fmt = "%Y-%m-%d %H:%M:%S.%f" if "." in text else "%Y-%m-%d %H:%M:%S"
+        return datetime.strptime(text, fmt).replace(tzinfo=timezone.utc)
+
+    return pl.DataFrame(
+        {
+            "price": pl.Series([float(r[1]) for r in rows], dtype=pl.Float64),
+            "size": pl.Series([r[2] for r in rows], dtype=pl.Int64),
+            "side": pl.Series([r[3] for r in rows], dtype=pl.String),
+            "bid_px": pl.Series([float(r[4]) for r in rows], dtype=pl.Float64),
+            "ask_px": pl.Series([float(r[5]) for r in rows], dtype=pl.Float64),
+            "bid_sz": pl.Series([r[6] for r in rows], dtype=pl.Int64),
+            "ask_sz": pl.Series([r[7] for r in rows], dtype=pl.Int64),
+            "ts": pl.Series([stamp(r[0]) for r in rows]).cast(pl.Datetime("ns", "UTC")),
+        }
+    )
+
+
 @pytest.fixture
 def make_raw(tmp_path):
     """Write frames as a raw dataset folder with a manifest, the way an adopted dataset looks."""

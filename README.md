@@ -6,8 +6,9 @@ Research code for a pre-registered study of intraday momentum in CME equity-inde
 NQ bars (continuous and per-contract), the session calendar, data checks and the opening-range
 reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under custody
 (5,431,940 bars). Two exploratory runs on the used-up 2022-2026 window reproduce the October
-2026 exploration (ledger T0001, T0002); they are not evidence. No confirmatory statistic has
-been computed and nothing is pre-registered yet.
+2026 exploration (ledger T0001, T0002); they are not evidence. One year of NQ trades and quotes
+is under custody and the spread is measured by half-hour (docs/COSTS.md). No confirmatory
+statistic has been computed and nothing is pre-registered yet.
 
 ## The question
 
@@ -34,6 +35,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/market/` | Cash-session calendar, contract expiries, the sessions table (bar counts, contract held, roll switches), and the roll check |
 | `configs/sessions_xnys.csv` | The frozen session calendar, 2010-2027 |
 | `docs/DATA_QUALITY.md` | What the data checks found, including the vendor's gaps |
+| `docs/COSTS.md` | The quoted spread by half-hour, measured from one year of NQ quotes |
 | `src/imom/strategy/orb_reference.py` | The opening-range first-break rule as a short vectorised reference, with hand-worked test cases |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
 | `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, each pinned to a reference in tests |
@@ -64,6 +66,10 @@ uv run python scripts/build_sessions.py         # rebuild data/curated/sessions 
 uv run python scripts/validate_bars.py          # integrity checks and the spike screen
 uv run python scripts/check_rolls.py            # continuous series vs per-contract data, 2022-2026
 uv run python scripts/reproduce_october.py      # opening-range rule on 2022-2026; recorded in the ledger first
+uv run python scripts/adopt_legacy_nq_quotes.py # once: copy the legacy NQ trade-and-quote files into data/raw/ (1.1 GB)
+uv run python scripts/build_quotes.py           # rebuild data/curated/quotes_l1, one file per trade date
+uv run python scripts/validate_quotes.py        # quote checks, and quotes against the bars
+uv run python scripts/build_cost_tables.py      # spread and crossing cost per session and half-hour
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is
