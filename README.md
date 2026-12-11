@@ -10,8 +10,9 @@ reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under 
 is under custody and the spread is measured by half-hour (docs/COSTS.md). Both rules run
 through a session-loop backtester with two fill models; on the quote year a stop at the
 opening-range level fills a median of 9 ticks from it under the pessimistic one. What
-each confirmatory test can detect is worked out in docs/POWER.md. No confirmatory
-statistic has been computed and nothing is pre-registered yet.
+each confirmatory test can detect is worked out in docs/POWER.md, and the three controls
+are built and calibrated on synthetic data. No confirmatory statistic has been computed
+and nothing is pre-registered yet.
 
 ## The question
 
@@ -47,7 +48,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
 | `src/imom/strategy/` | The two rules in event-driven form (`OrbStrategy`, `CloseMomentumStrategy`), the opening-range detector, a decision replay for look-ahead tests, and `orb_reference`, the short vectorised version the engine must match |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
-| `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, power and minimum detectable effect, each pinned to a reference in tests |
+| `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, power and minimum detectable effect, each pinned to a reference in tests; the three controls (sign randomisation, time-shifted range, shuffled predictor), calibrated on synthetic martingales |
 | `docs/POWER.md` | Sample sizes, the spread of the opening-range payoff in range units, and what each test can detect |
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
 | `ledger/` | Inventory of trials run before this repository existed |

@@ -700,3 +700,69 @@ its inputs (2,915 sessions at 96%, 13.90 points, 175.13); the design factor by h
 against `hac_mean`; the dispersion blind to the mean (adding a constant changes
 nothing); session flags on a hand-worked partition; and, marked slow, the spec's
 planted-effect and null lines by simulation with the study's Newey-West test.
+
+## D-034 The three controls, and what calibrating them turned up (2026-12-11)
+Task D3: `imom.stats.controls` (`mu_sym`, `randomise_sides`, `shuffled_predictor`) and
+`OrbStrategy(range_start_minutes=...)`. Synthetic data only; no market data was read.
+
+Closing a loose end of D-033: the owner's run of `scripts/power_table.py` from clean
+commit `6130929` gave the same output as the VM run, line for line.
+
+**What each control is.**
+- *Sign randomisation.* Every trade keeps its entry and exit and gets its side by a fair
+  coin. A turned trade has the opposite payoff and counts on the other side. The
+  statistic is mu_sym; the p-value is the share of draws at or above the observed value.
+  A constant drift leaves mu_sym at exactly zero in every draw.
+- *Time-shifted range.* The same rule and the same randomisation on the range 11:00 to
+  11:29 with orders at 11:30. `OrbStrategy` takes `range_start_minutes` for it; the
+  default 0 is the rule under study. The engine agrees with a separately written fast
+  version on both ranges.
+- *Shuffled predictor.* r_ROD is permuted within each year and the slope of r_LH on it
+  re-estimated. What is compared is a heteroskedasticity-robust t of the slope (HC3).
+
+**The spec's acceptance line: on a synthetic martingale each rejects in 4 to 6% of
+runs.** Measured in the VM with the tests' generators and seeds, at a nominal 5%: sign
+randomisation on the opening rule 5.17% and on the shifted rule 4.83% (8,000 runs of 80
+sessions); shuffled predictor 5.43% (3,000 runs of 1,000 sessions).
+
+**Three things the calibration turned up.**
+1. *A stop booked at its level is not innocent on synthetic bars.* The first generator
+   took each bar's high and low as the larger and smaller of its open and close. A level
+   is then crossed only by a bar that closes beyond it, while the entry is booked at the
+   level. A martingale showed a mean payoff of +0.03 standard deviations a trade, and
+   sign randomisation rejected 7.3% of runs. The generator now draws each bar's true
+   high and low; the mean payoff is zero and the rate 5.2%. A test keeps the faulty
+   version as a warning. Consequences: every synthetic tape used to calibrate this rule
+   needs true extremes, the spec's null-calibration test included. Real bars carry true
+   highs and lows, so this artefact is not in T0001 or T0002; what remains there is the
+   tick or more that D-031 measured. And the control cannot tell a fill artefact from a
+   signal: it reports either.
+2. *Comparing the two ranges directly is a little too eager.* With one coin per session
+   turning both rules' trades, the difference of the two mu_sym rejected 6.2% of
+   martingale runs. The later trade's side depends on how the earlier one has gone,
+   which the coin ignores. Each range's own randomisation is unaffected.
+3. *The shuffled predictor must compare a robust t.* On a day of high volatility both
+   returns are large. Comparing raw slopes then rejected 16.8% of runs with nothing
+   there; the robust t 5.43%.
+
+**A boundary pass, met with more runs and the same seed.** Over 3,000 runs the first
+seed gave exactly 6.00% for the opening rule. The count was raised to 8,000 with the
+seed unchanged (5.17%).
+
+**From one-off code, not from the tests:** a check over 24,000 runs with another seed
+(opening rule 4.95%, shifted 5.42%, difference 5.80%); and a trial of the plain robust t
+(HC0), which rejected 5.75% where HC3 rejected 5.45%, and 6.25% against 5.80% with much
+wilder volatility. That is why HC3.
+
+**For the owner, in the pre-registration.**
+1. The shuffled-predictor control compares the robust t, not the slope the spec's table
+   suggests. Proposed: yes, with the shuffled slopes' mean and spread reported beside it.
+2. Readout R3 asks that "the 09:30 range beats the 11:00 range". Proposed reading: each
+   range gets its own sign randomisation, and the difference of the two mu_sym is
+   reported as a number, with its p-value labelled as eager.
+3. 10,000 draws for both, as the spec says, with the seed in the config.
+
+**Tests.** mu_sym and all eight coin patterns of three trades by hand; drift invisible;
+a real effect found; two aligned series share one coin; the slope and its robust t by
+hand; shuffling stays inside groups; the engine on the shifted range; and, marked slow,
+the three calibration runs above. Suite: 388 passed, 1 expected failure.

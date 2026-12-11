@@ -14,6 +14,9 @@ test it applies.
 
 If a range bar is missing, the session gets no orders. If the bar that ends at the close
 is missing, this rule sends no exit; the engine closes the position and flags the session.
+
+`range_start_minutes` moves the range window later in the session. The rule under study
+uses 0. The time-shifted control (task D3) uses 90: range 11:00 to 11:29, orders at 11:30.
 """
 
 from __future__ import annotations
@@ -32,8 +35,11 @@ EXIT_REASON = "orb: exit at the session close"
 class OrbStrategy:
     name = "orb"
 
-    def __init__(self, *, range_minutes: int = 30, qty: int = 1) -> None:
+    def __init__(self, *, range_minutes: int = 30, qty: int = 1, range_start_minutes: int = 0) -> None:
+        if range_start_minutes < 0:
+            raise ValueError("the range cannot start before the session opens")
         self.range_minutes = range_minutes
+        self.range_start_minutes = range_start_minutes
         self.qty = qty
         self._day: date | None = None
         self._range: OpeningRange | None = None
@@ -42,13 +48,13 @@ class OrbStrategy:
         session = ctx.session()
         if session.session_date != self._day:
             self._day = session.session_date
-            self._range = OpeningRange(session.open_ns, minutes=self.range_minutes)
+            self._range = OpeningRange(session.open_ns + self.range_start_minutes * NS_PER_MINUTE, minutes=self.range_minutes)
         if bar.ts_open < session.open_ns or bar.ts_end > session.close_ns:
             return []  # outside cash hours
 
         orders: list[OrderSpec] = []
         self._range.add(bar)
-        if bar.ts_end == session.open_ns + self.range_minutes * NS_PER_MINUTE:
+        if bar.ts_end == session.open_ns + (self.range_start_minutes + self.range_minutes) * NS_PER_MINUTE:
             levels = self._range.levels
             if levels is not None:
                 orders.append(OrderSpec("buy", self.qty, "stop", trigger_px=levels.high, reason=ENTRY_REASON, oco=OCO_NAME))
