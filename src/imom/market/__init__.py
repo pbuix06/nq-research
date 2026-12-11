@@ -11,10 +11,12 @@ from .rolls import (
     front_series,
     leader_by_day,
 )
+from .samples import COUNT_NAMES, count_sessions, flag_sessions
 from .sessions import SESSION_COLUMNS, build_sessions, off_calendar_activity
 
 __all__ = [
     "CALENDAR_COLUMNS",
+    "COUNT_NAMES",
     "MONTH_CODES",
     "SESSION_COLUMNS",
     "CalendarError",

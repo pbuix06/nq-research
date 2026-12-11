@@ -626,3 +626,77 @@ trade 21,566.75, highest 30,968.00 in the bars).
 A data check and a cost measurement, as declared in D-031: no payoff, no trial row.
 Tests: 9 for the minute check (six minutes worked by hand, the blind spot, a pair across
 the open), and the new fields of `trigger_instant` in the hand-worked sweeps.
+
+## D-033 Power in range units; the dispersion run on the development window, declared first (2026-12-11)
+Task D2: `imom.stats.power`, `imom.market.samples`, `scripts/power_table.py`, docs/POWER.md.
+
+Closing a loose end of D-032: the owner's runs of `scripts/validate_quotes.py` and
+`scripts/compare_fill_models.py` from clean commit `878d1ae` gave the same output as the
+VM runs, line for line.
+
+**What the task is.** The spec's power table was computed from the October numbers in
+points. Its own note says task D2 recomputes it on development data before the tag. Three
+inputs are needed: sample sizes, the spread of the opening-range payoff in range units,
+and the effect sizes to read power at.
+
+**Sample sizes come from the sessions table, not from prices.** How many sessions of each
+confirmatory window are full days with all their bars, are not roll-switch sessions, have
+a range unit, and follow a session that has its 16:00 bar. That table holds bar counts
+and contract ids only. No sealed price is read.
+
+**Declared before it is run: the dispersion.** The opening-range rule goes through the
+engine with the bar fill model and no costs, on the series and sessions of trial T0002,
+unchanged (the run of D-030). From the trades that have a range unit the script computes:
+how many there are, long and short; the standard deviation of the payoff in range units,
+for all trades and for each side; the same in points for all trades, to be checked
+against the 175.33 that T0002 recorded; the ratio of the Newey-West variance of the mean
+to the plain one at the pre-registered lag and at half and double of it; and the median
+range unit of those sessions. It prints no mean payoff, no t and no p-value, in points or
+in range units, and stores none. A spread is not evidence for or against the rule, so
+this is not a trial. The mean in range units belongs to readout R3 and its ledger row.
+
+**Effect sizes to read power at are taken from the ledger, not computed anew.** "The
+October effect" is the t of trial T0002 divided by the root of its trade count: the mean
+in units of its own standard deviation. Reading power at that figure assumes the effect
+per standard deviation is the same in range units as in points; R3 will say.
+
+**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
+commit is the one that counts. The table and its inputs are in docs/POWER.md.
+- *Counts.* H1: 2,805 sessions can trade, about 2,795 trades (spec: about 2,790). H2a:
+  2,524 sessions with both returns (spec: about 2,650). H2b: 1,311 dates by NQ's count
+  (spec: about 1,375). Forward check: at most 149 sessions (spec: about 170). The spec
+  counted calendar days; early closes, sessions with a missing bar, roll-switch sessions,
+  the first 20 full days of each partition and sessions after a day without a 16:00 bar
+  are out.
+- *Spread.* 1,067 trades with a range unit: 0.6346 range units (long 0.6076 on 562,
+  short 0.6638 on 505). In points over all 1,087 trades: 175.33, equal to T0002's
+  figure. Newey-West variance over plain: 0.86, 0.82, 0.81 at lags 3, 6, 12. Median
+  range unit 239.12 points.
+- *H1.* Detectable mu_sym at 80% power: 0.030 range units = 0.047 standard deviations,
+  the spec's figure. Power 0.99 at the October effect, 0.65 at half of it, 0.44 at 5
+  points; at the strictest Holm level 0.97, 0.47 and 0.26.
+- *H2.* Detectable correlation 0.050 for H2a and 0.069 for H2b (spec: 0.048 and 0.067).
+  At half the published correlation (0.078) power is 0.99 and 0.88; at a quarter 0.63
+  and 0.41.
+- *Forward check.* 0.20 standard deviations detectable; power 0.24 at the October effect.
+
+The spec's acceptance line is "reproduces the power table within rounding, or replaces
+it". H1 is reproduced; the other rows are replaced, with fewer observations.
+
+**Added after the declaration, said here so that it is not silent.** The published
+effect for H2 (adjusted R2 2.45%, pooled equity index futures 1974-2020, Baltussen, Da,
+Lammers and Martens 2021, Table 2) was looked up after the run, to have something to
+read H2's power at. It is a constant in the script with its source. Of that paper the
+pooled table was read, not the table by contract. And the third H1 reference effect is
+the spec's "5 points", taken as 5 over T0002's recorded standard deviation.
+
+**Choices made in the code, the owner's to confirm.** Plain variance for the table
+although the Newey-West ratio is below 1 (cautious). The mu_sym standard error with the
+long share of the development window. The panel's dates taken as NQ's. The forward count
+to 2027-02-26, assuming every bar arrives.
+
+**Tests.** The two formulas against statsmodels; the spec's own table reproduced from
+its inputs (2,915 sessions at 96%, 13.90 points, 175.13); the design factor by hand and
+against `hac_mean`; the dispersion blind to the mean (adding a constant changes
+nothing); session flags on a hand-worked partition; and, marked slow, the spec's
+planted-effect and null lines by simulation with the study's Newey-West test.

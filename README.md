@@ -9,8 +9,9 @@ reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under 
 2026 exploration (ledger T0001, T0002); they are not evidence. One year of NQ trades and quotes
 is under custody and the spread is measured by half-hour (docs/COSTS.md). Both rules run
 through a session-loop backtester with two fill models; on the quote year a stop at the
-opening-range level fills a median of 9 ticks from it under the pessimistic one. No
-confirmatory statistic has been computed and nothing is pre-registered yet.
+opening-range level fills a median of 9 ticks from it under the pessimistic one. What
+each confirmatory test can detect is worked out in docs/POWER.md. No confirmatory
+statistic has been computed and nothing is pre-registered yet.
 
 ## The question
 
@@ -46,7 +47,8 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
 | `src/imom/strategy/` | The two rules in event-driven form (`OrbStrategy`, `CloseMomentumStrategy`), the opening-range detector, a decision replay for look-ahead tests, and `orb_reference`, the short vectorised version the engine must match |
 | `scripts/` | Adopt the legacy NQ bars, rebuild the curated tables, make the calendar, run the checks, inventory earlier trials |
-| `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, each pinned to a reference in tests |
+| `src/imom/stats/` | Newey-West errors, stationary bootstrap, Holm correction, power and minimum detectable effect, each pinned to a reference in tests |
+| `docs/POWER.md` | Sample sizes, the spread of the opening-range payoff in range units, and what each test can detect |
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
 | `ledger/` | Inventory of trials run before this repository existed |
 | `TRIAL_LEDGER.jsonl` | The ledger itself |
@@ -82,6 +84,7 @@ uv run python scripts/build_session_features.py # range unit on the development 
 uv run python scripts/show_costs.py             # what a round trip costs under each cost model
 uv run python scripts/check_engine.py           # engine against the vectorised reference on 2022-2026; agreement counts only
 uv run python scripts/compare_fill_models.py    # fill model b against a on the quote year: gaps in ticks, no payoff
+uv run python scripts/power_table.py            # sample sizes, payoff spread in range units, power table; no mean payoff
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is
