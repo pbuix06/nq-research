@@ -1,12 +1,11 @@
 # Pre-registration: intraday momentum in CME equity-index futures
 
 **DRAFT. Not signed, not tagged. Nothing here is frozen yet.**
-Drafted 2026-12-11 from the implementation spec and from DECISIONS D-001 to D-034. The
-research decisions are the owner's. Every place where this draft fills a gap in the
-spec, reads it one way rather than another, or departs from it is listed in section 12
-with a number, a proposal and the alternative. To freeze: settle section 12, edit the
-text to match, delete this paragraph and the word DRAFT, fill in section 13, commit, and
-tag the commit `prereg-v1`.
+Drafted 2026-12-11 from the implementation spec and from DECISIONS D-001 to D-034.
+Section 12 settled by the owner on 2026-12-14 (DECISIONS D-036); the text below follows
+it. Still to do before the tag: commit the three readout scripts, then the owner checks
+section 13, signs, deletes this paragraph and the word DRAFT, commits, and tags the
+commit `prereg-v1`.
 
 Frozen values that code reads are in `configs/study.yaml`, `configs/partitions.yaml`,
 `configs/fees.yaml` and `configs/sessions_xnys.csv`. Where this text and a config
@@ -22,7 +21,7 @@ breakout is kept as one falsification test. A well-bounded null is a reportable 
 | ID | Claim | Statistic and test | Confirmatory sample | Role |
 | --- | --- | --- | --- | --- |
 | H2a | The published close effect reproduces: beta > 0 in r_LH = alpha + beta x r_ROD + e | OLS, Newey-West errors, one-sided | NQ, 2010-06-08 to 2020-12-31 | Positive control, outside the error family. A failure triggers a pipeline audit |
-| H2b | The effect persists after publication: beta > 0 | Panel OLS, instrument fixed effects, errors clustered by date, one-sided | NQ, ES, RTY, YM, 2021-01-01 to 2026-06-23 | Primary |
+| H2b | The effect persists after publication: beta > 0 | Panel OLS, instrument fixed effects, errors clustered by date, one-sided | ES, RTY, YM, 2021-01-01 to 2026-06-23; NQ 2021-01-01 to 2021-12-31 only (choice 2) | Primary |
 | H3 | The effect scales with hedging flow: beta2 > 0 in r_LH = alpha_i + beta1 x r_ROD + beta2 x (r_ROD x F) + beta3 x (r_ROD x VIX of the day before) + beta4 x (r_ROD x trend) + e | Same panel estimator, one-sided on beta2 | NQ, ES, RTY, 2010-06-08 to 2026-06-23; RTY from its first CME session in July 2017 (choice 21) | Primary |
 | H1 | The opening-range first break carries direction: mu_sym > 0 | One-sided t on mu_sym with Newey-West errors; sign-randomisation p-value as a check | NQ, 2010-06-08 to 2021-12-31 | Primary, framed as falsification |
 
@@ -38,7 +37,7 @@ that is already used up.
 | --- | --- | --- | --- |
 | 2010-06-08 to 2020-12-31 | NQ | Bars used by an earlier level-reaction study; no momentum or breakout statistic computed (owner's statement, choice 7) | H2a |
 | 2010-06-08 to 2021-12-31 | NQ | Same | H1 |
-| 2021-01-01 to 2026-06-23 | NQ, ES, RTY, YM | NQ 2022-2026 explored for breakouts and for first-against-last half-hour correlation; the other three never downloaded | H2b |
+| 2021-01-01 to 2026-06-23 | ES, RTY, YM; NQ for 2021 only | NQ 2022-2026 was explored for breakouts and for first-against-last half-hour correlation, so it is left out (choice 2); the other three never downloaded | H2b |
 | 2010-06-08 to 2026-06-23 | NQ, ES, RTY | As above | H3 |
 | 2022-01-02 to 2026-06-23 | NQ | Used up for breakouts | Development; never evidence for H1 |
 | 2025-06-23 to 2026-06-23 | NQ trades and quotes | Used up | Cost measurement only |
@@ -149,8 +148,8 @@ shuffle each reject in 4 to 6% of runs at a nominal 5%.
 | G7 Integrity | The confirmatory script ran once from the tagged commit. Deviations are listed; one that touches a statistic voids the claim | All |
 
 Robustness family, fixed here: Newey-West lag at half and double; range lengths of 15
-and 60 minutes; the 11:00 range; three equal eras; calendar years; H2b without its NQ
-2022-2026 leg (choice 2). Nothing else is varied.
+and 60 minutes; the 11:00 range; three equal eras; calendar years; H2b with NQ 2022-2026
+added (choice 2). Nothing else is varied.
 
 ## 8. Power, computed before anything is unsealed
 
@@ -160,7 +159,7 @@ From docs/POWER.md (DECISIONS D-033). One-sided 5%; "Holm" is 5% / 3.
 | --- | --- | --- | --- |
 | H1 | 2,805 sessions, about 2,795 trades | mu_sym of 0.030 RU = 0.047 standard deviations | October effect in full 0.99; 0.97. Half 0.65; 0.47. 5 points 0.44; 0.26 |
 | H2a | 2,524 sessions | Correlation 0.050 | Published effect in full 1.00. Half 0.99. A quarter 0.63 |
-| H2b | 1,311 dates by NQ's count | Correlation 0.069 | Published in full 1.00; 1.00. Half 0.88; 0.76. A quarter 0.41; 0.24 |
+| H2b | 1,311 dates (NQ's calendar as a stand-in for the dates ES, RTY and YM will cover) | Correlation 0.069 | Published in full 1.00; 1.00. Half 0.88; 0.76. A quarter 0.41; 0.24 |
 | H3 | 3,835 dates by NQ's count | Not computed: the flow measure is not built | |
 | Forward check | At most 149 sessions to 2027-02-26 | 0.20 standard deviations | October effect 0.24. A consistency check; it confirms nothing |
 
@@ -178,13 +177,13 @@ is discussed.
 
 | Readout | Question | Data | Method | Promising if | Stop or re-scope if |
 | --- | --- | --- | --- | --- | --- |
-| R1 Positive control (H2a) | Does the published close effect appear in these NQ bars? | NQ, 2010-06-08 to 2020-12-31 | Regression of r_LH on r_ROD, Newey-West errors, shuffled-predictor control | beta > 0 with t >= 2, and the shuffle p-value <= 0.05 | beta <= 0 or t < 1 after a pipeline audit. The foundation is absent |
+| R1 Positive control (H2a) | Does the published close effect appear in these NQ bars? | NQ, 2010-06-08 to 2020-12-31 | Regression of r_LH on r_ROD, Newey-West errors, shuffled-predictor control | Pass: beta > 0 with t >= 2, and the shuffle p-value <= 0.05 | Anything else is a fail (choice 20). A pipeline audit follows; if it finds no defect, the study stops. A defect it finds is fixed, logged as a deviation, and R1 runs again as a new trial |
 | R2 Cost floor | What do a stop entry at the range and a 15:30-16:00 round trip cost? | NQ trades and quotes, the quote year | Fill model b against model a at each break and at 15:30 and 16:00; fees | Opening range: mean round-trip cost under model b with fees below 40% of the development gross mean of T0002. Close momentum: its mean payoff in R1's sample, in RU, times the median range unit of the quote year, above its mean round-trip cost under model b with fees (choice 19) | Cost above either line. The matching trading claim is withdrawn; the research claim continues |
 | R3 Placebo decomposition | Is the October result more than drift and chance? | NQ, 2022-01-02 to 2026-06-23, not evidence | mu_sym, sign randomisation, the 11:00 range, by-year table, all in RU | mu_sym above the 95th percentile of the sign-randomised draws, and mu_sym of the 09:30 range above mu_sym of the 11:00 range (choice 18) | Otherwise H1 is withdrawn from the confirmatory family before unsealing, and logged |
 
-R1 with 1 <= t < 2 is neither line of the spec. Here: no automatic decision; the memo
-states it, and the owner decides in writing, before any further data is touched,
-whether to go on. Without a written decision the study stops (choice 20).
+R1 has no middle ground (choice 20). With 2,524 sessions, half the published effect
+would give power 0.99, so a t below 2 means the effect in NQ is at most a small fraction
+of the published one, a size H2b could not detect either (power 0.41 at a quarter).
 
 | R1 | R2 | R3 | Decision |
 | --- | --- | --- | --- |
@@ -237,20 +236,22 @@ Known when this was drafted, and stated so that it cannot be mistaken for foresi
   computed.
 - No return r_ROD or r_LH has been computed from market data in this repository.
 
-## 12. Choices to settle before signing
+## 12. Choices, settled by the owner on 2026-12-14
 
-Each is the owner's. "Proposed" is what the text above says now.
+Every row as in the column "Settled", which is what the text above says. Rows 2 and 20
+were revised from the first draft (DECISIONS D-036); the first draft's reading is in
+the column "Not taken".
 
-| # | Question | Proposed | Alternative | Source |
+| # | Question | Settled | Not taken | Source |
 | --- | --- | --- | --- | --- |
 | 1 | One tag or two | Two: `prereg-v1` now, `confirm-v1` before unsealing (section 10) | One tag after the panel estimator and the confirmatory script exist; R1 then moves past 10 January | Spec protocol, point 1 |
-| 2 | NQ 2022-2026 inside H2b, although that window was explored in October for a related correlation | Keep it, as the spec says, and report H2b without it as one fixed robustness line | Drop it from H2b: about 1,065 fewer NQ sessions, dates unchanged if the other three trade | D-027 |
+| 2 | NQ 2022-2026 inside H2b, although that window was explored in October for a related correlation | Leave it out. H2b uses NQ for 2021 only, and ES, RTY and YM for the whole window. Their dates are the same and the four move closely together, so little is lost. H2b with NQ 2022-2026 added is reported as one fixed robustness line | Keep it, as the spec says (the first draft) | D-027, D-036 |
 | 3 | Which sessions count | Full days with all 390 bars; roll-switch sessions out | Allow sessions with a few missing bars | D-027, docs/DATA_QUALITY.md |
 | 4 | Session after an early close or a missing 16:00 bar | No r_ROD, so no observation | Use the early close's 13:00 price | D-027 |
 | 5 | Exact bar and same contract for every price | Yes | Nearest bar; allow a contract change | D-027 |
 | 6 | Range unit at the start of a partition | Built per partition: the first 20 full days of 2022 have none (about 20 dates of H2b and H3) | Carry it across; needs the sealed 2021 ranges | D-033 |
-| 7 | Statement that no momentum or breakout statistic was computed on NQ before 2022 | The owner confirms it in section 13 | If it cannot be confirmed, say what was computed | Open question 2 |
-| 8 | How many opening-range variants were tried by hand in the October session | The owner gives the count; it enters the trial count | Unknown: state that, and report the deflated Sharpe ratio as a lower bound on the deflation | Open question 6 |
+| 7 | What was computed on NQ before 2022 | The statement in section 13, from a search of the owner's project folders on 2026-12-14 | | Open question 2, D-036 |
+| 8 | How many opening-range variants were tried by hand in the October session | Unknown. The rule is a published trader's method (Fabervale), tried over about five to six days; the deflated Sharpe ratio is reported as a lower bound on the deflation | A count, if one is found | Open question 6, D-036 |
 | 9 | Opening-range readings | Range needs all 30 bars; both sides in one bar voids the day; no trade on a zero or missing r_ROD | | D-028 |
 | 10 | Broker, tier and contract | Interactive Brokers, lowest tier, NQ; today's fees for all of history | MNQ: 2.7 times the fee in points, spread unmeasured | D-029 |
 | 11 | Spread column and stop allowance | By second; the tick floor's one tick, kept as written | A measured allowance; the fill comparison says one tick is the best case | D-029, D-031 |
@@ -262,17 +263,28 @@ Each is the owner's. "Proposed" is what the text above says now.
 | 17 | Shuffled predictor, in gate G2 for H2b and in R1. The spec says the shuffled beta should be "indistinguishable from zero" and "the control near zero"; shuffled slopes average zero by construction | Compare the robust t; the line in both places is the shuffle p-value <= 0.05 | Compare slopes, which rejects 17% of the time with nothing there | D-034 |
 | 18 | "The 09:30 range beats the 11:00 range" in R3 | mu_sym of the one above mu_sym of the other, as numbers; the eager p-value of the difference is reported and labelled | Require the difference itself to be significant | D-034 |
 | 19 | Which cost R2 compares, and what "today's R_t" is | Model b with fees: the pessimistic end. Today's R_t is the median range unit of the quote year. Both opening-range inputs were already known (section 11) | The measured-spread cost; the last range unit instead of the median | Spec, R2 |
-| 20 | R1 with t between 1 and 2 | No automatic decision; a written one by the owner; default stop | Count it as a pass, or as a fail | Spec, R1 |
+| 20 | R1 with t between 1 and 2 | No middle ground: pass needs beta > 0, t >= 2 and the shuffle p-value <= 0.05; anything else is a fail (section 9) | A written decision by the owner in the grey zone (the first draft); counting it as a pass | Spec, R1; D-036 |
 | 21 | RTY in H3 | From its first CME session in July 2017 | Drop RTY from H3 | Note of 2026-12-10 |
 | 22 | Draws and seeds | 10,000 draws for bootstrap, sign randomisation and shuffle; seeds in `configs/study.yaml` | | Spec |
 
 ## 13. Signature
 
-To be completed by the owner. Until then this document binds nothing.
+Until the owner signs, this document binds nothing. The two statements below were drafted
+from what the owner said on 2026-12-14 and from a search of his project folders; he
+corrects them if they are wrong.
 
-- I have read every section and settled every row of section 12:
-- No momentum or breakout statistic was computed on NQ before 2022, other than:
-- Opening-range variants tried by hand in October 2026:
+- Section 12 settled: yes, on 2026-12-14, every row as in its column "Settled".
+- Computed on NQ before 2022: no opening-range, breakout or close-effect statistic. One
+  related study: "P1b" (folder `futures-orderflow-trading`, July 2026) measured price
+  moves 5 to 30 minutes after touches of the prior day's levels and the overnight high
+  and low between 09:30 and 11:00, on NQ 2010-2026. Elsewhere: opening-range tests on
+  single stocks (2020-2023) and daily momentum on SPY and QQQ (folder
+  `mid-frequency-trading-bot`); code for the close effect on ES that was apparently
+  never run, as no ES data or result is on disk (folder `ofi-trading`). Only those
+  folders were searched; work done outside them (charting tools, other machines) is not
+  covered.
+- Opening-range variants tried by hand in October 2026: unknown. The rule is a published
+  trader's method (Fabervale), tried over about five to six days.
 - Name:
 - Date:
 - Tag `prereg-v1` created on commit:

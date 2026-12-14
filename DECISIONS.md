@@ -803,3 +803,43 @@ them. The owner signs and tags. Each readout runs once, its ledger row first.
 test checks it against the code's defaults (range-unit window, the two rules, the tick
 floor, the lag rule), against the partition file, and that it says "frozen" exactly when
 the document no longer says DRAFT.
+
+## D-036 The owner settles section 12 of the pre-registration (2026-12-14)
+Closing a loose end of D-035: the owner's test run at commit `2a1faba` passed on macOS
+(391 passed, 1 expected failure).
+
+**Decision.** The owner accepted the recommendations: all 22 rows of section 12, with
+rows 2 and 20 revised from the first draft. The document stays a draft until the readout
+scripts are committed and the owner signs and tags.
+
+**Row 2 revised: NQ 2022-2026 is left out of H2b.** The first draft kept it, as the
+spec does. That window was explored in October for a related correlation (first half-hour
+against last half-hour, -0.01; first half-hour against the rest of the day, +0.09), so it
+is the one part of H2b already looked at. Leaving it out costs little: errors are
+clustered by date, ES, RTY and YM cover the same dates, and the four indices move closely
+together. H2b with NQ 2022-2026 added is the fixed robustness line instead.
+`configs/study.yaml` gives H2b an `nq_end` of 2021-12-31.
+
+**Row 20 revised: R1 has no grey zone.** The first draft left a t between 1 and 2 to a
+written decision by the owner, which is a judgement made after seeing the number. Now:
+pass needs beta > 0, t >= 2 and a shuffle p-value <= 0.05; anything else is a fail, a
+pipeline audit follows, and the study stops unless the audit finds a defect (then fixed,
+logged, and R1 rerun as a new trial). Why the line is fair: with 2,524 sessions, power
+is 0.99 at half the published effect, so t below 2 means the effect in NQ is a small
+fraction of the published one, a size H2b could not detect (0.41 at a quarter).
+
+**Rows 7 and 8, from what the owner said and a search of his project folders.**
+- Before 2022 on NQ: no opening-range, breakout or close-effect statistic was found. One
+  related study, P1b in `futures-orderflow-trading` (July 2026), measured moves 5 to 30
+  minutes after morning touches of prior-day levels and the overnight high and low, on
+  NQ 2010-2026. `mid-frequency-trading-bot` tested opening ranges on single stocks
+  (2020-2023) and daily momentum on SPY and QQQ. `ofi-trading` holds code for the close
+  effect on ES from 2019, apparently never run: no ES data or result is on disk. The
+  Fabervale-style work in `order-flow` used NQ 2022-2026 only. Only the folders under
+  `~/projects` were searched.
+- October: the rule is a published trader's method (Fabervale), tried over about five to
+  six days; how many versions were tried is not known. The deflated Sharpe ratio is
+  therefore reported as a lower bound on the deflation.
+
+**Still to build for row 1.** The seal guard does not yet know the second tag,
+`confirm-v1`. That is added before any `unseal` row for H2b, H3 or H1.

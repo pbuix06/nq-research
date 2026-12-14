@@ -38,6 +38,11 @@ def test_samples_lie_inside_the_partitions_that_serve_them():
     assert parts["nq_dev"].start <= samples["development"]["start"] <= samples["quotes"]["start"]
     assert samples["forward"]["start"] == parts["forward_holdout"].start == date(2026, 6, 24)
     assert set(samples["H2b"]["roots"]) - {"NQ"} == set(parts["xidx_confirm"].roots)
+    # Choice 2: NQ enters H2b only for the part of the window outside the development partition.
+    assert samples["H2b"]["start"] <= samples["H2b"]["nq_end"] < parts["nq_dev"].start
+    assert STUDY["robustness_family"]["h2b_with_nq_2022_2026"] is True
+    # Choice 20: R1 has one line, no grey zone.
+    assert set(STUDY["readouts"]["r1"]) == {"pass_t", "shuffle_p"}
     assert parts["xidx_confirm"].fetch_requires_tag == "prereg-v1"
 
 

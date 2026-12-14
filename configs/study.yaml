@@ -25,12 +25,12 @@ robustness_family:
   opening_range_minutes: [15, 60]
   eras: 3
   by_calendar_year: true
-  h2b_without_nq_2022_2026: true
+  h2b_with_nq_2022_2026: true
 
 samples:
   H2a: {roots: [NQ], start: 2010-06-08, end: 2020-12-31}
   H1: {roots: [NQ], start: 2010-06-08, end: 2021-12-31}
-  H2b: {roots: [NQ, ES, RTY, YM], start: 2021-01-01, end: 2026-06-23}
+  H2b: {roots: [NQ, ES, RTY, YM], start: 2021-01-01, end: 2026-06-23, nq_end: 2021-12-31}   # choice 2: NQ for 2021 only
   H3: {roots: [NQ, ES, RTY], start: 2010-06-08, end: 2026-06-23}
   development: {roots: [NQ], start: 2022-01-02, end: 2026-06-23}
   quotes: {roots: [NQ], start: 2025-06-23, end: 2026-06-23}
@@ -45,7 +45,7 @@ costs:
   g4_multiplier_on_measured: 1.5
 
 readouts:
-  r1: {promising_t: 2.0, stop_t: 1.0, shuffle_p: 0.05}
+  r1: {pass_t: 2.0, shuffle_p: 0.05}   # choice 20: anything short of a pass is a fail
   r2: {opening_range_cost_share_of_gross_max: 0.40, gross_from_trial: T0002, cost_treatment: "model b, fees"}
   r3: {randomisation_percentile: 95}
 
