@@ -102,7 +102,7 @@ rule throughout, but for those years the roll is not checked directly.
 2022-01-02, 2025-09-17, 2025-09-24, 2025-11-28, 2026-03-15, 2026-03-16, 2026-04-10, 2026-05-24.
 Every cash session among them has all its bars. No such file is on disk for 2010-2021.
 
-## Decisions this raises for the pre-registration (owner's)
+## Decisions this raises for the pre-registration
 1. Which sessions are usable. Proposed: full days with all 390 bars. That drops the 20
    sessions above (0.5%), including the four circuit-breaker days.
 2. What to do the day after a gap. The close effect needs the previous session's 16:00
@@ -179,4 +179,4 @@ in the range has a quote file.
   2025-12-16, 2026-03-16, 2026-03-17, and five sessions from 2026-06-11 to 2026-06-17).
   The cause is not established.
 
-Decision this raises (owner's): confirm that spec test 14 is judged per order, not per record.
+Decision this raises: confirm that spec test 14 is judged per order, not per record.

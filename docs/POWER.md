@@ -3,7 +3,7 @@
 Status 2026-12-11. Computed before anything is unsealed (task D2, DECISIONS D-033). It
 replaces the power table of the implementation spec, which was built from the October
 numbers in points. Printed by `scripts/power_table.py`; report
-`data/derived/power/power_table.json`. A proposal until the owner copies it into the
+`data/derived/power/power_table.json`. A proposal until it is copied into the
 pre-registration.
 
 All tests are one-sided at 5%. "Strictest Holm level" is 5% / 3, the level the smallest
@@ -90,7 +90,7 @@ mean payoff, t or p-value was computed.
    instead of range units. Of the paper, the pooled table was read; the table by
    contract was not.
 
-## For the owner, in the pre-registration
+## To settle in the pre-registration
 1. The reference effects power is stated at. Proposed: as above.
 2. Plain variance (design factor 1) for the table. Proposed: yes.
 3. The range unit across the partition boundary at 2022-01-01. Built partition by

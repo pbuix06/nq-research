@@ -2,8 +2,8 @@
 
 The sessions table holds bar counts and contract ids, no prices, so these counts can be
 made for sealed windows. The rules are those the features and the two rules apply
-(`imom.features.session`, DECISIONS D-027 and D-028); they are proposals until the owner
-fixes them in the pre-registration:
+(`imom.features.session`, DECISIONS D-027 and D-028); they are fixed in the
+pre-registration:
 
     counting   a full day with every one of its one-minute bars
     has_unit   at least `window` counting sessions before it in the same partition

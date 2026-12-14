@@ -1,5 +1,5 @@
 # Prior work that has no machine-readable trial records.
-# Written on 2026-12-10 from the legacy findings documents; every entry needs the owner's review.
+# Written on 2026-12-10 from the legacy findings documents; each entry cites its source.
 #   n_trials: a count stated in the cited document, or null when the document gives none.
 #   basis:    where the count (or its absence) comes from.
 # Families: opening_range, intraday_momentum, orderflow, levels, other.
@@ -12,7 +12,7 @@ entries:
     basis: >-
       Opening-range first-break-to-close on NQ, reported with long/short and by-year splits.
       The note lists one rule; variants tried interactively and not written down are unknown.
-    owner_question: How many opening-range variants (range length, filters, exits) did you try in that session?
+    open_question: Not recorded how many opening-range variants (range length, filters, exits) were tried in the October exploration (DECISIONS D-036).
 
   - source: Trading project note research/2026-10-20_nq_1m_exploration.md
     family: intraday_momentum

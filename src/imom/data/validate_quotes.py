@@ -20,7 +20,7 @@ Records and orders
     counts are kept; only the order-level one is an acceptance line.
 
 Open data only: the checks read prices, so they run on the development window with
-purpose "dev". Nothing is fixed here; a failing session is listed for the owner.
+purpose "dev". Nothing is fixed here; a failing session is listed for review.
 """
 
 from __future__ import annotations

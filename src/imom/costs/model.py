@@ -9,7 +9,7 @@ question per order: how many ticks worse than the idealised price does this side
                   on a stop pays 2 ticks; one that enters and exits at the market pays 1.
 `MeasuredSpread`  half the quoted spread measured for the half-hour the order falls in
                   (docs/COSTS.md), plus an allowance for stops. Which column of the
-                  measurement is used, and the stop allowance, are the owner's choices and
+                  measurement is used, and the stop allowance, are research choices and
                   have no default here.
 
 `TradeCosts` adds the fee table and turns everything into index points per contract.

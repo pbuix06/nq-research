@@ -6,8 +6,8 @@ correction. Results in the legacy folders were never counted in one place.
 
 What it does: reads the legacy project folders, read-only, and writes one JSON line per
 prior result set to ledger/legacy_inventory.jsonl, then prints counts by family.
-The output is deterministic, so its SHA-256 can be pinned in the trial ledger once the
-owner has reviewed it.
+The output is deterministic, so its SHA-256 can be pinned in the trial ledger once it
+has been reviewed.
 
     uv run python scripts/inventory_legacy_trials.py              # legacy root = parent folder
     uv run python scripts/inventory_legacy_trials.py --check      # compare with the file on disk
@@ -158,7 +158,7 @@ def manual_rows(path: Path) -> list[dict]:
                 "reason": " ".join(str(entry["basis"]).split()),
                 "n_trials": entry["n_trials"],
                 "window": [str(d) for d in window] if window else None,
-                **({"owner_question": entry["owner_question"]} if entry.get("owner_question") else {}),
+                **({"open_question": entry["open_question"]} if entry.get("open_question") else {}),
             }
         )
     return rows

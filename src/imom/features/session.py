@@ -10,7 +10,7 @@ Definitions (implementation spec, "Definitions")
     r_overnight        [P_t(09:30) - P_{t-1}(16:00)] / R_t
     r_first_half_hour  [P_t(10:00) - P_t(09:30)] / R_t
 
-Readings of points the spec leaves open. Proposals: the owner fixes them in the pre-registration.
+Readings of points the spec leaves open. Fixed in the pre-registration.
     1. A session counts towards the range unit only if it is a full day and has every one
        of its one-minute bars.
     2. "Previous session" is the previous row of the calendar. If it closed early, or lacks

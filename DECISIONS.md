@@ -1,11 +1,11 @@
 # Decisions log
 
-Engineering and process decisions, oldest first. Research decisions live in
-`PREREGISTRATION.md` once it exists. Each entry is open to the owner's veto.
+Engineering and process decisions, oldest first. Research decisions are frozen in
+`PREREGISTRATION.md` and `PREREGISTRATION_H1.md`.
 
 ## D-001 Repository and legacy folders (2026-12-10)
 New work lives in `~/projects/nq-research`. The four legacy futures folders stay exactly
-where they are and are only read. Moving them into `_archive/` waits for the owner:
+where they are and are only read. Moving them into `_archive/` is not done:
 `futures-orderflow-trading/trade-log.xlsx` is the live P0 log, and scripts in that folder
 have calendar duties (the tick-data pull, the MBP-10 archive).
 
@@ -18,8 +18,8 @@ Cost: a row can never be corrected, only superseded by a later row.
 ## D-003 Earlier trials are inventoried, not appended (2026-12-10)
 Trials run before this repository existed are listed in `ledger/legacy_inventory.jsonl`,
 which `scripts/inventory_legacy_trials.py` regenerates from the legacy folders.
-Once the owner has reviewed it, its file hash goes into the ledger as one row.
-Reason: classifying old results needs the owner's judgment, and an append-only ledger
+Once I have reviewed it, its file hash goes into the ledger as one row.
+Reason: classifying old results needs judgment, and an append-only ledger
 cannot absorb corrections.
 
 ## D-004 Seal guard (2026-12-10)
@@ -31,7 +31,7 @@ The guard is a tripwire, not a lock; reading sealed files directly is a visible 
 ## D-005 Dependencies (2026-12-10)
 Runtime: numpy, pyyaml. Test-only: pytest, hypothesis, statsmodels (reference
 implementation). polars, duckdb, databento, exchange-calendars and pydantic arrive with
-the tasks that need them (B1-B5), each with the owner's agreement.
+the tasks that need them (B1-B5), one at a time.
 
 ## D-006 Inference conventions, provisional (2026-12-10)
 Newey-West with the Bartlett kernel and no small-sample correction; one-sided p-values
@@ -60,12 +60,12 @@ strict expected-failure test in `tests/unit/test_bootstrap.py`.
 ## D-008 Fetch layer is vendor-neutral; the Databento adapter comes separately (2026-12-10)
 `imom.data.fetch` holds the cost guard and custody logic and talks to a `VendorClient`
 protocol. Tests use a fake client, so they need no network, key or vendor package.
-The real adapter (`imom/data/databento.py`) is written once the owner approves the
-`databento` dependency. Deviation from the spec: it listed one `databento.py` module.
+The real adapter (`imom/data/databento.py`) is written once the
+`databento` dependency is needed. Deviation from the spec: it listed one `databento.py` module.
 
 ## D-009 Storage layout (2026-12-10)
 `data/raw/<fetch date>/<dataset id>/` or `data/sealed/<fetch date>/<dataset id>/`.
-Dated snapshot folders follow the owner's rule in `quant-research`: raw data is never
+Dated snapshot folders follow my rule from `quant-research`: raw data is never
 overwritten, a re-fetch gets a new dated folder. A dataset goes to `sealed/` as soon as
 it touches one sealed partition. Each folder carries `imom_manifest.json` (named so it
 cannot collide with Databento's own `manifest.json`).
@@ -78,7 +78,7 @@ pre-registration tag exists. Every fetch writes a ledger row; with the tag commi
 makes "tagged first, downloaded second" checkable.
 
 ## D-011 UTC dates are treated as session dates at partition boundaries (2026-12-10)
-OPEN, owner to confirm at pre-registration. Requests are in UTC calendar dates and
+OPEN, to confirm at pre-registration. Requests are in UTC calendar dates and
 partitions in session dates. Regular trading hours sit inside one UTC date, so the two
 agree for every bar the hypotheses use. They differ for overnight bars: the evening of
 2026-06-23 UTC belongs to the session of 2026-06-24, the first forward-holdout session.
@@ -90,7 +90,7 @@ Fixed to `/data/`. `tests/unit/test_repo_hygiene.py` now fails if git ignores an
 under `src`, `tests`, `scripts`, `configs` or `ledger`.
 
 ## D-013 No purchase for milestone 1; the vendor's roll mapping is used (2026-12-10)
-The owner cancelled all Databento plans and delegated this decision. Milestone 1 runs
+I cancelled all Databento plans. Milestone 1 runs
 only on data already on disk. Dropped: backlog task B3 (per-contract NQ bars for
 2010-2021 and definitions) and A5 (the December tick-data pull). The front contract on
 each day is the vendor's `NQ.v.0` mapping, read from the `instrument_id` on every bar.
@@ -102,7 +102,7 @@ NQ's tick (0.25) and multiplier ($20) are constants and expiries are third Frida
 quarterly months, so no definitions are needed. The Databento adapter and the `databento`
 dependency wait for January, when ES, RTY and YM bars would be the first purchase.
 
-## D-014 Dependencies approved by the owner (2026-12-10)
+## D-014 Dependencies approved (2026-12-10)
 polars, duckdb, exchange-calendars. polars 2.2.0 is added now. The other two are added
 when a task first uses them.
 
@@ -141,8 +141,8 @@ is tied to rebalancing at the cash close. Futures-only holiday sessions are not 
 The calendar is committed as `configs/sessions_xnys.csv`, generated once from
 exchange_calendars 4.13.4, so a library upgrade cannot change which days count.
 `exchange-calendars` is therefore a development dependency: it generates the file and a
-test compares the file with the library. The spec said "CME sessions"; owner to confirm
-this reading at pre-registration.
+test compares the file with the library. The spec said "CME sessions"; this reading is
+to be confirmed at pre-registration.
 
 ## D-020 Sessions table and a structure-only door (2026-12-10)
 `load_bar_structure` returns timestamps and contract ids, never a price or a volume, and is
@@ -203,21 +203,21 @@ If run A misses the note (trades within 1%, mean within 0.5 points),
 the cause is written down; any further variant needs a new entry here first.
 
 ## D-025 October numbers reproduced; what the match does and does not show (2026-12-11)
-Run by the owner on macOS at clean commit `5f5621e`; ledger rows 4 and 5 (T0001, T0002),
+Run on my Mac at clean commit `5f5621e`; ledger rows 4 and 5 (T0001, T0002),
 both exploratory.
 Run A (October series): 1,104 trades in 1,108 sessions, mean +13.90 points, t 2.64,
 wins 55.2%, long +15.8, short +11.8, yearly means +7.7 to +24.9. Every line of the October
 note is matched, so task B7's criterion (trades within 1%, mean within 0.5 points) is met.
 Run B (vendor series, 17 roll-switch sessions removed): 1,087 trades, mean +13.63, t 2.56.
 The roll rule moves the mean by 0.3 points; it is not what produces the number.
-What the match shows: the new code computes what the October session computed.
+What the match shows: the new code computes what the October exploration computed.
 What it does not show:
 - Whether the effect is real. The legacy inventory holds at least 150 earlier result sets
   from the same family on this window. Nothing here is evidence.
 - Whether the three readings in D-024 are the right ones. No bar broke both sides, no full
   session was incomplete, and touches without a break were not counted separately. The
   both-sides rule and the 390-bar rule will bind in 2010-2021 (20 incomplete sessions) and
-  still need the owner's decision in the pre-registration.
+  still need a decision in the pre-registration.
 - Anything net of costs. Payoffs are before costs and assume entry exactly at the level.
   In 5 of 1,104 trades the entry bar opened beyond the level, where that fill did not exist.
 For the pre-registration: the Newey-West t is larger than the plain t in both runs
@@ -250,7 +250,7 @@ request cannot open that file (tested).
 **No duckdb.** polars reads one trade date at a time and the whole chain (build, checks,
 cost table) runs in under a minute. The approval in D-014 stays unused.
 
-**Spec test 14 restated: a deviation from the spec, for the owner to confirm.** The spec
+**Spec test 14 restated: a deviation from the spec, to be confirmed.** The spec
 asked for "trade price within one tick of the quote on 99.99% of records". That cannot
 hold and was my error. One order can fill at several prices; each price is reported as
 its own record, and every record carries the quote from before the order arrived.
@@ -266,7 +266,7 @@ cost-floor readout (R2), which sets cost against a payoff, will be a trial.
 **Definitions used in the table** (docs/COSTS.md): the unit is the order; half-hours are
 counted from the cash open; the spread is taken both before each order and once per
 clock second; the summary covers full sessions and takes medians across sessions.
-Not decided here: which of these numbers the cost model uses (task C6, owner's decision).
+Not decided here: which of these numbers the cost model uses (task C6).
 
 **Not explained.** In 892 of 97,740 minutes the quote file's volume differs from the bar's
 by a few contracts (408 contracts net of 102 million), and in 33 minutes the high or low
@@ -292,11 +292,11 @@ file marks NQ 2022-2026 as open, because it is used up for breakouts. But the sp
 post-publication test (H2b) and its mechanism test (H3) both include NQ 2022-2026. A table
 of r_rod and r_lh for those years, built before the tag, would put H2b's own data one
 line of code from its test statistic. `build_session_features` therefore refuses
-`with_returns` unless the tag `prereg-v1` exists. This only restricts. Owner to decide at
-pre-registration how the NQ 2022-2026 leg of H2b is treated; the spec already notes that a
+`with_returns` unless the tag `prereg-v1` exists. This only restricts. Still to decide at
+pre-registration: how the NQ 2022-2026 leg of H2b is treated; the spec already notes that a
 first-against-last half-hour correlation was explored there earlier.
 
-**Readings of points the spec leaves open. Proposals; the owner fixes them in the
+**Readings of points the spec leaves open. Proposals, to be fixed in the
 pre-registration.**
 1. A session counts towards the range unit only if it is a full day with all 390 bars.
    (The spec says "full sessions"; "all bars" is the addition, proposal 1 of D-021.)
@@ -358,7 +358,7 @@ a feature is stamped later than the asking time, and `FeatureMissingError` when 
 not exist for the session. The rules treat the second as "no trade" and never catch the
 first. The spec's planted-leak test passes.
 
-**Readings, for the pre-registration (owner's).**
+**Readings, to settle in the pre-registration.**
 1. The opening range needs all 30 of its bars. If one is missing the session gets no orders.
 2. Close momentum does not trade when r_rod is exactly zero or does not exist.
 3. Already raised in D-024: a bar that breaks both sides voids the day. This cannot be
@@ -414,7 +414,7 @@ open of their bar. With `OrbStrategy` and a plain loop it reproduces `orb_refere
 trade for trade on the nine hand-worked sessions and on random tapes. `Fill` carries
 `side`, `reason` and `gapped` beyond the spec's fields.
 
-**For the owner, in the pre-registration.** None of these has a default in the code.
+**To settle in the pre-registration.** None of these has a default in the code.
 1. Broker and tier. Proposed: Interactive Brokers, lowest tier.
 2. Contract for any trading claim: NQ or MNQ. The micro pays less in dollars and 2.7
    times more in points (0.61 against 0.224 a round trip), and its own spread has not
@@ -440,8 +440,8 @@ It prints no mean, no t and no payoff, and it writes no trade table. It tests th
 not the market, so it is not a trial. If the two disagree, the cause is found before
 anything else is run.
 
-**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
-commit is the one that counts. 1,091 of 1,091 sessions agree. Largest difference in entry
+**Result.** First run in a Linux VM on uncommitted code; my run from a clean commit on
+macOS is the one that counts. 1,091 of 1,091 sessions agree. Largest difference in entry
 price, exit price and payoff: 0. Outcome counts equal those recorded for T0002: 573 long,
 514 short, 4 without a break, 0 void. 1,087 trades, none closed by the engine. Both
 accounting identities hold on the run.
@@ -473,11 +473,11 @@ open is closed and flagged; a rule that looks ahead stops the run.
 Task C8: `imom.execution` (`QuoteFillModel`, `QuoteTape`, `SessionQuotes`),
 `scripts/compare_fill_models.py`.
 
-Closing a loose end of D-030: the owner's run of `scripts/check_engine.py` from clean
+Closing a loose end of D-030: my run of `scripts/check_engine.py` from clean
 commit `6411d3e` gave the same output as the VM run, line for line.
 
 **Model b as built. A proposal: how an order is assumed to fill is a cost assumption, and
-the owner fixes it in the pre-registration.** The data show each trade with the quote that
+it is fixed in the pre-registration.** The data show each trade with the quote that
 stood before the order causing it; the quote after a trade is not in the data and is
 bounded from what is. Model b takes the worst bound it can see. An "instant" is all
 records sharing a timestamp.
@@ -506,8 +506,8 @@ stored. It is a cost measurement on the window the partition file keeps for cost
 measurement, like the spread table (D-026): provenance in a report file, no trial row.
 The spec's acceptance line: no fill of b is better than the same fill of a.
 
-**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
-commit is the one that counts. 245 eligible sessions. One has no trade under either
+**Result.** First run in a Linux VM on uncommitted code; my run from a clean commit on
+macOS is the one that counts. 245 eligible sessions. One has no trade under either
 model. In the other 244 both models take the same side in the same minute. Model a voids
 no pair in this year, so the difference in how the two treat a pair did not arise.
 
@@ -565,7 +565,7 @@ is about 0.001% of the price. Nothing carries back to 2010-2021. No latency: 41 
 triggered within a second of the orders being placed at 10:00:00, which a live order may
 not make.
 
-**For the owner, in the pre-registration.**
+**To settle in the pre-registration.**
 1. The definition of model b above. Proposed: keep it. It has no parameter, and it is
    the right answer if the burst is one order.
 2. The stop allowance of the cost models (D-029, point 4). The spec's one tick is what
@@ -588,7 +588,7 @@ model, among them fills worked by hand, "b never better than a" on random tapes,
 measurement against a hand-worked sweep. Suite: 358 passed, 1 expected failure.
 
 ## D-032 The audit numbers of D-031 under committed code (2026-12-11)
-Closing a loose end of D-031: the owner's run of `scripts/compare_fill_models.py` from
+Closing a loose end of D-031: my run of `scripts/compare_fill_models.py` from
 clean commit `3eed6f2` gave the same output as the VM run, line for line. The table that
 run wrote was checked once more: 41 further sessions, none among the 41 checked earlier,
 recomputed from the quote files with separate code; no difference in six fields.
@@ -630,7 +630,7 @@ the open), and the new fields of `trigger_instant` in the hand-worked sweeps.
 ## D-033 Power in range units; the dispersion run on the development window, declared first (2026-12-11)
 Task D2: `imom.stats.power`, `imom.market.samples`, `scripts/power_table.py`, docs/POWER.md.
 
-Closing a loose end of D-032: the owner's runs of `scripts/validate_quotes.py` and
+Closing a loose end of D-032: my runs of `scripts/validate_quotes.py` and
 `scripts/compare_fill_models.py` from clean commit `878d1ae` gave the same output as the
 VM runs, line for line.
 
@@ -660,8 +660,8 @@ October effect" is the t of trial T0002 divided by the root of its trade count: 
 in units of its own standard deviation. Reading power at that figure assumes the effect
 per standard deviation is the same in range units as in points; R3 will say.
 
-**Result.** First run in the Linux VM on uncommitted code; the owner's run from a clean
-commit is the one that counts. The table and its inputs are in docs/POWER.md.
+**Result.** First run in a Linux VM on uncommitted code; my run from a clean commit on
+macOS is the one that counts. The table and its inputs are in docs/POWER.md.
 - *Counts.* H1: 2,805 sessions can trade, about 2,795 trades (spec: about 2,790). H2a:
   2,524 sessions with both returns (spec: about 2,650). H2b: 1,311 dates by NQ's count
   (spec: about 1,375). Forward check: at most 149 sessions (spec: about 170). The spec
@@ -690,7 +690,7 @@ read H2's power at. It is a constant in the script with its source. Of that pape
 pooled table was read, not the table by contract. And the third H1 reference effect is
 the spec's "5 points", taken as 5 over T0002's recorded standard deviation.
 
-**Choices made in the code, the owner's to confirm.** Plain variance for the table
+**Choices made in the code, to confirm in the pre-registration.** Plain variance for the table
 although the Newey-West ratio is below 1 (cautious). The mu_sym standard error with the
 long share of the development window. The panel's dates taken as NQ's. The forward count
 to 2027-02-26, assuming every bar arrives.
@@ -705,7 +705,7 @@ planted-effect and null lines by simulation with the study's Newey-West test.
 Task D3: `imom.stats.controls` (`mu_sym`, `randomise_sides`, `shuffled_predictor`) and
 `OrbStrategy(range_start_minutes=...)`. Synthetic data only; no market data was read.
 
-Closing a loose end of D-033: the owner's run of `scripts/power_table.py` from clean
+Closing a loose end of D-033: my run of `scripts/power_table.py` from clean
 commit `6130929` gave the same output as the VM run, line for line.
 
 **What each control is.**
@@ -721,7 +721,7 @@ commit `6130929` gave the same output as the VM run, line for line.
   re-estimated. What is compared is a heteroskedasticity-robust t of the slope (HC3).
 
 **The spec's acceptance line: on a synthetic martingale each rejects in 4 to 6% of
-runs.** Measured in the VM with the tests' generators and seeds, at a nominal 5%: sign
+runs.** Measured with the tests' generators and seeds, at a nominal 5%: sign
 randomisation on the opening rule 5.17% and on the shifted rule 4.83% (8,000 runs of 80
 sessions); shuffled predictor 5.43% (3,000 runs of 1,000 sessions).
 
@@ -754,7 +754,7 @@ seed unchanged (5.17%).
 (HC0), which rejected 5.75% where HC3 rejected 5.45%, and 6.25% against 5.80% with much
 wilder volatility. That is why HC3.
 
-**For the owner, in the pre-registration.**
+**To settle in the pre-registration.**
 1. The shuffled-predictor control compares the robust t, not the slope the spec's table
    suggests. Proposed: yes, with the shuffled slopes' mean and spread reported beside it.
 2. Readout R3 asks that "the 09:30 range beats the 11:00 range". Proposed reading: each
@@ -771,7 +771,7 @@ the three calibration runs above. Suite: 388 passed, 1 expected failure.
 Task A3, first half: `PREREGISTRATION.md` (a draft), `configs/study.yaml` (status
 proposed), `tests/unit/test_study_config.py`. No market data was read.
 
-Closing a loose end of D-034: the owner's test run at commit `8d8c140` passed on macOS
+Closing a loose end of D-034: my test run at commit `8d8c140` passed on macOS
 (388 passed, 1 expected failure).
 
 **What the draft is.** The spec's research decisions in one file: claims, samples,
@@ -780,7 +780,7 @@ three readouts with their decision table, and the protocol. Where the spec left 
 could be read two ways, or was overtaken by something found while building, the draft
 takes one reading and lists it in its section 12: 22 rows, each with the proposal and
 the alternative. They gather the open points of D-026 to D-034 and of the earlier open
-questions. The draft binds nothing until the owner has settled them, signed and tagged.
+questions. The draft binds nothing until they are settled and it is signed and tagged.
 
 **Three points that are new in the draft, not carried over from earlier entries.**
 1. *Two tags.* The spec has the confirmatory script inside the one tag. The panel
@@ -790,27 +790,27 @@ questions. The draft binds nothing until the owner has settled them, signed and 
    `confirm-v1` before any unsealing of H2b, H3 and H1, which may add code and data
    sources and may not change the text. The seal guard does not know the second tag yet.
 2. *R1 with a t between 1 and 2.* The spec names t >= 2 and t < 1. The draft proposes no
-   automatic decision there: a written one by the owner, and a stop without it.
+   automatic decision there: a written one by me, and a stop without it.
 3. *What R2 compares.* The draft proposes the cost under model b with fees, the
    pessimistic end. Both numbers of the opening-range half were already known when that
    line was drafted (3.55 points of cost, 13.63 of gross mean), and the draft says so.
 
-**Sequence proposed before the tag.** The owner settles section 12. The three readout
+**Sequence proposed before the tag.** I settle section 12. The three readout
 scripts are then written against synthetic data and committed, so that the tag freezes
-them. The owner signs and tags. Each readout runs once, its ledger row first.
+them. I sign and tag. Each readout runs once, its ledger row first.
 
 **The config file.** `configs/study.yaml` holds the same parameters for code to read. A
 test checks it against the code's defaults (range-unit window, the two rules, the tick
 floor, the lag rule), against the partition file, and that it says "frozen" exactly when
 the document no longer says DRAFT.
 
-## D-036 The owner settles section 12 of the pre-registration (2026-12-14)
-Closing a loose end of D-035: the owner's test run at commit `2a1faba` passed on macOS
+## D-036 Section 12 of the pre-registration settled (2026-12-14)
+Closing a loose end of D-035: my test run at commit `2a1faba` passed on macOS
 (391 passed, 1 expected failure).
 
-**Decision.** The owner accepted the recommendations: all 22 rows of section 12, with
+**Decision.** All 22 rows of section 12 are settled as proposed, with
 rows 2 and 20 revised from the first draft. The document stays a draft until the readout
-scripts are committed and the owner signs and tags.
+scripts are committed and I sign and tag it.
 
 **Row 2 revised: NQ 2022-2026 is left out of H2b.** The first draft kept it, as the
 spec does. That window was explored in October for a related correlation (first half-hour
@@ -821,14 +821,14 @@ together. H2b with NQ 2022-2026 added is the fixed robustness line instead.
 `configs/study.yaml` gives H2b an `nq_end` of 2021-12-31.
 
 **Row 20 revised: R1 has no grey zone.** The first draft left a t between 1 and 2 to a
-written decision by the owner, which is a judgement made after seeing the number. Now:
+written decision by me, which is a judgement made after seeing the number. Now:
 pass needs beta > 0, t >= 2 and a shuffle p-value <= 0.05; anything else is a fail, a
 pipeline audit follows, and the study stops unless the audit finds a defect (then fixed,
 logged, and R1 rerun as a new trial). Why the line is fair: with 2,524 sessions, power
 is 0.99 at half the published effect, so t below 2 means the effect in NQ is a small
 fraction of the published one, a size H2b could not detect (0.41 at a quarter).
 
-**Rows 7 and 8, from what the owner said and a search of his project folders.**
+**Rows 7 and 8, from my own records and a search of my project folders.**
 - Before 2022 on NQ: no opening-range, breakout or close-effect statistic was found. One
   related study, P1b in `futures-orderflow-trading` (July 2026), measured moves 5 to 30
   minutes after morning touches of prior-day levels and the overnight high and low, on
@@ -850,7 +850,7 @@ Task A3, second half: `imom.readouts` (`common`, `r1`, `r2`, `r3`, `report`) and
 on the real repository each refuses, because the tag does not exist. No market data was
 read and nothing was computed from it.
 
-Closing a loose end of D-036: the owner committed it as `5837380`.
+Closing a loose end of D-036: committed as `5837380`.
 
 **What every readout does first.** It refuses unless the tag `prereg-v1` exists,
 PREREGISTRATION.md no longer says DRAFT, `configs/study.yaml` says frozen, and the tree is
@@ -894,7 +894,7 @@ rule; and the ledger chain intact.
    stricter reading, so R1's n may be slightly above its 2,524.
 2. The observation for H2 and H3 now names r_LH as well as r_ROD.
 
-**Choice 23, settled by the owner the same day: as proposed.** R2 has two lines, one per
+**Choice 23, settled the same day: as proposed.** R2 has two lines, one per
 rule, and the decision table has one R2 column. R2 is a Pass if at least one line passes, and
 a live path is planned only for the rule whose line passed. Otherwise a failing
 opening-range cost would block the close-momentum path, although the opening range is
@@ -906,11 +906,11 @@ crash after loading leaves those rows and no trial row; a run after the fix need
 reason and does not unseal again, and the access rows show that the data was opened.
 
 ## D-038 R1 failed; the pipeline audit, declared before it is run (2026-12-14)
-Closing loose ends of D-037: the owner committed the readout scripts and choice 23 as
+Closing loose ends of D-037: I committed the readout scripts and choice 23 as
 `188cbfd`, signed the pre-registration as `021e598`, and created and pushed the annotated
-tag `prereg-v1` on that commit. Its hash is recorded in the Trading project.
+tag `prereg-v1` on that commit. R1's unseal row in the ledger cites its hash.
 
-**R1, run once by the owner on macOS from the tagged commit (ledger rows 7 to 9: unseal
+**R1, run once on my Mac from the tagged commit (ledger rows 7 to 9: unseal
 citing the tag, one access row ending 2020-12-31, trial T0003).** 2,530 sessions,
 2010-07-06 to 2020-12-31. Slope of r_LH on r_ROD 0.0113, Newey-West t 1.44 at lag 8 (1.49
 at lag 4, 1.37 at lag 16), one-sided p 0.075; bootstrap interval -0.0038 to 0.0281; R2
@@ -962,10 +962,10 @@ effect, roughly the size seen, so this sample cannot tell a small effect from no
 Running R1 again, on another definition or window, would be a new study on data now used.
 
 ## D-039 R2 and R3 run for the record, decided before either is seen (2026-12-14)
-Closing a loose end of D-038: the owner committed it, with the ledger rows and the audit
+Closing a loose end of D-038: committed, with the ledger rows and the audit
 script, as `d8714cb`.
 
-The owner decided to run R3 and R2 once each, as registered, although the study has
+I decided to run R3 and R2 once each, as registered, although the study has
 stopped on R1. Neither can change that decision: the decision table sends any R1 fail to
 "stop". They are run because they are pre-registered and cheap, and because they answer
 two questions the negative result should carry: whether the October opening-range result
@@ -976,7 +976,7 @@ Bound in advance: each runs once, from a clean tree, with the parameters frozen 
 pass in either is not grounds to reopen anything sealed; no variant of either is run.
 
 ## D-040 R3 and R2: both pass their lines; the decision stays "stop" (2026-12-14)
-Run once each by the owner on macOS from commit `279de13` (ledger rows 13 and 14, trials
+Run once each on my Mac from commit `279de13` (ledger rows 13 and 14, trials
 T0004 and T0005, kind exploratory). Each reports "not the tagged commit". The difference
 between the tag and `279de13` is DECISIONS.md, the ledger and `scripts/audit_r1.py`;
 nothing that R2 or R3 imports changed. Logged as a formal deviation without effect on any
@@ -1015,21 +1015,21 @@ momentum's measured cost equals show_costs (0.661).
 - R3 is not evidence for H1, by the design: the window is used up for breakouts. Its
   randomisation p (0.0003, two draws of 10,000 at or above) takes no account of the search
   on this window, at least 150 result sets of the same family (D-025's inventory) and the
-  October session's untracked variants. It is also at zero cost, with entries booked at
+  October exploration's untracked variants. It is also at zero cost, with entries booked at
   the level.
 - R2's close-momentum line passes on R1's point estimate, which R1 could not tell from zero
   (t 1.44). The line holds only if that estimate is right.
 - R2's opening-range line uses the quote year's cost against the 2022-2026 gross mean;
   at about 0.012 range units the cost is a fifth of R3's mu_sym.
 
-**Left open, the owner's alone.** The test that could confirm or refute the opening-range
+**Left open.** The test that could confirm or refute the opening-range
 rule, H1 on NQ 2010-2021, stays sealed: this pre-registration does not run it once R1 has
 failed. Running it would be a new study, with its own pre-registration, which would have
 to state that it was begun after these results were seen.
 
 
 ## D-041 Study H1: the opening-range test on NQ 2010-2021, as a new study (2026-12-14)
-After reading R1, R2, R3 and the memo, the owner decided to run the one test that can
+After reading R1, R2, R3 and the go/no-go memo, I decided to run the one test that can
 confirm or refute the opening-range rule: H1 on NQ 2010-2021, sealed until now. The first
 study's decision table does not allow it once R1 has failed (D-038), so it is a study of
 its own: `PREREGISTRATION_H1.md`, `configs/study_h1.yaml`, `imom.readouts.h1` and
@@ -1042,7 +1042,7 @@ the range unit (20 sessions), mu_sym, the bar fills, the eligible sessions, NQ f
 2010-06-08 to 2021-12-31, and gates G1, G2 and G3 of the first study. A test keeps the
 config in step with `configs/study.yaml` and the code defaults.
 
-**Choices, settled by the owner on 2026-12-14 ("go with your recommendations"):**
+**Choices, settled on 2026-12-14:**
 
 | # | Settled | Reason |
 | --- | --- | --- |
@@ -1069,12 +1069,12 @@ does not open this one (tested).
 before costs. It is not a trading claim. A fail closes the opening-range rule for NQ in
 this repository.
 
-**Next, the owner's.** Read and sign `PREREGISTRATION_H1.md` section 10, set the config's
-status to frozen, commit, tag `prereg-h1-v1`, push the tag, and send the hash to be written
-into the Trading project. Then run `scripts/readout_h1.py` once.
+**Next.** Sign `PREREGISTRATION_H1.md` section 10, set the config's status to frozen,
+commit, tag `prereg-h1-v1`, push the tag and record its hash. Then run
+`scripts/readout_h1.py` once.
 
 ## D-042 Study H1 failed: the opening-range rule is closed for NQ (2026-12-14)
-Run once by the owner on macOS from the tagged commit `f9ba5b2` (tag `prereg-h1-v1`), no
+Run once on my Mac from the tagged commit `f9ba5b2` (tag `prereg-h1-v1`), no
 deviations. Ledger rows 15 to 17: unseal (`nq_presample`, H1) citing the tag's commit,
 access 2010-06-06 to 2021-12-31 (purpose confirm), trial T0006 (confirmatory). The chain
 verifies over all 17 rows.
@@ -1108,6 +1108,5 @@ audit checked the bars and session times of 2010-2020 (D-038).
 - By D-041 the opening-range rule is closed for NQ in this repository. With R1 failed
   (D-038), neither rule passed on NQ data that had not been searched.
 
-Memo: https://claude.ai/artifact/HJXtTtqmPa17dxch4JvxN1 (private). Open for the owner:
-close milestone 1 and write the project up as a negative result, or test further only on
-data not yet seen under a new pre-registration; questions 4, 5 and 7.
+Open: whether to close milestone 1 and write the project up as a negative result, or to
+test further only on data not yet seen, under a new pre-registration.

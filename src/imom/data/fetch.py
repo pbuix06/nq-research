@@ -19,7 +19,7 @@ What `fetch` guarantees
 Dates: a request is in UTC calendar dates, partitions are in session dates. Regular
 trading hours fall inside one UTC date, so for this RTH-only study the two coincide.
 Overnight bars next to a partition boundary belong to the following session; no
-hypothesis in the study uses them. (Owner to confirm at pre-registration: DECISIONS D-011.)
+hypothesis in the study uses them. (DECISIONS D-011.)
 """
 
 from __future__ import annotations

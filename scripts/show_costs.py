@@ -19,7 +19,7 @@ from imom.costs import FeeSchedule, MeasuredSpread, TickFloor, TradeCosts
 
 REPO = Path(__file__).resolve().parents[1]
 NEW_YORK = ZoneInfo("America/New_York")
-COLUMNS = {"at orders": "spread_ticks", "by second": "spread_ticks_by_second"}  # the owner picks one (D-029)
+COLUMNS = {"at orders": "spread_ticks", "by second": "spread_ticks_by_second"}  # the pre-registration picks one (D-029)
 STOP_ALLOWANCE_TICKS = 1.0  # the spec's floor allowance for a stop entry; not measured yet
 
 

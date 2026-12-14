@@ -142,7 +142,7 @@ def test_the_measured_model_reproduces_the_medians_it_was_given():
             assert model.ticks("stop", inside) == model.ticks("market", inside)  # no allowance was asked for
 
 
-def test_the_owners_choices_have_no_default():
+def test_the_research_choices_have_no_default():
     with pytest.raises(TypeError):
         MeasuredSpread(SUMMARY)  # which column
     with pytest.raises(TypeError):
