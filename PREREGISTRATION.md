@@ -2,8 +2,8 @@
 
 **DRAFT. Not signed, not tagged. Nothing here is frozen yet.**
 Drafted 2026-12-11 from the implementation spec and from DECISIONS D-001 to D-034.
-Section 12 settled by the owner on 2026-12-14 (DECISIONS D-036); the text below follows
-it. Still to do before the tag: commit the three readout scripts, then the owner checks
+Section 12 settled by the owner on 2026-12-14 (DECISIONS D-036; row 23, D-037); the text
+below follows it. Still to do before the tag: commit the three readout scripts, then the owner checks
 section 13, signs, deletes this paragraph and the word DRAFT, commits, and tags the
 commit `prereg-v1`.
 
@@ -64,9 +64,9 @@ commit. ES, RTY and YM may not be downloaded before the tag exists.
   points as a secondary unit.
 - **Returns.** r_ROD = [P_t(15:30) - P_{t-1}(16:00)] / R_t and
   r_LH = [P_t(16:00) - P_t(15:30)] / R_t. Session t-1 is the previous row of the
-  calendar. If it is not a counting session, session t has no r_ROD. Both prices of a
-  return must come from the same contract.
-- **Observation for H2 and H3.** An eligible session with a range unit and with r_ROD.
+  calendar. If it closed early or has no bar ending at 16:00, session t has no r_ROD
+  (choice 4). Both prices of a return must come from the same contract.
+- **Observation for H2 and H3.** An eligible session with a range unit, r_ROD and r_LH.
 - **Opening-range rule, exactly as explored in October 2026.** The range is the highest
   high and lowest low of the 30 bars 09:30 to 09:59; it exists only if all 30 are there.
   From 10:00 the first bar trading strictly through either level opens one position in
@@ -192,6 +192,10 @@ of the published one, a size H2b could not detect either (power 0.41 at a quarte
 | Pass | Fail | Either | Proceed as a mechanism study; no live path is planned |
 | Fail | Either | Either | Stop. Write the negative result |
 
+R2 has two lines, one per rule. In this table R2 is a Pass if at least one line passes; a
+live path is planned only for a rule whose line passed, and the other rule's trading
+claim is withdrawn (choice 23).
+
 The memo reports three numbers whatever the outcome: per-trade dispersion in RU, the
 minimum detectable effect of each confirmatory test, and the breakout-family trial count
 from the ledger.
@@ -199,7 +203,10 @@ from the ledger.
 ## 10. What this tag freezes, and what comes later
 
 Frozen by `prereg-v1`: sections 1 to 9 and 11, the four config files, and the three
-readout scripts, which must be committed before the tag.
+readout scripts, which must be committed before the tag: `scripts/readout_r1.py`,
+`scripts/readout_r2.py`, `scripts/readout_r3.py` and the package `imom.readouts`. Each
+refuses to run before the tag, from a draft, from uncommitted code, or a second time
+without a stated reason; R1 writes its `unseal` row before it loads anything sealed.
 
 Not built yet, and therefore not frozen by this tag: the panel estimator, the flow
 measure (the fund list, the source of fund assets, the VIX and trend series), the session
@@ -266,6 +273,7 @@ the column "Not taken".
 | 20 | R1 with t between 1 and 2 | No middle ground: pass needs beta > 0, t >= 2 and the shuffle p-value <= 0.05; anything else is a fail (section 9) | A written decision by the owner in the grey zone (the first draft); counting it as a pass | Spec, R1; D-036 |
 | 21 | RTY in H3 | From its first CME session in July 2017 | Drop RTY from H3 | Note of 2026-12-10 |
 | 22 | Draws and seeds | 10,000 draws for bootstrap, sign randomisation and shuffle; seeds in `configs/study.yaml` | | Spec |
+| 23 | How R2's two lines enter the decision table. Added 2026-12-14, while writing the readout scripts | R2 is a Pass if at least one line passes; a live path only for a rule whose line passed | R2 is a Pass only if both lines pass | Spec, R2; D-037 |
 
 ## 13. Signature
 

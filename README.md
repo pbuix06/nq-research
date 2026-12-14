@@ -11,8 +11,9 @@ is under custody and the spread is measured by half-hour (docs/COSTS.md). Both r
 through a session-loop backtester with two fill models; on the quote year a stop at the
 opening-range level fills a median of 9 ticks from it under the pessimistic one. What
 each confirmatory test can detect is worked out in docs/POWER.md, and the three controls
-are built and calibrated on synthetic data. `PREREGISTRATION.md` is a draft with 22 open
-choices for the owner. No confirmatory statistic has been computed and nothing is
+are built and calibrated on synthetic data. `PREREGISTRATION.md` is a draft whose choices
+the owner has settled; the three readout scripts exist and refuse to run until it is
+signed and tagged. No confirmatory statistic has been computed and nothing is
 pre-registered yet.
 
 ## The question
@@ -44,6 +45,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
 | `src/imom/costs/` | Quoted spread per session and half-hour from the trade-and-quote records, the fee table, and the two cost models (tick floor, measured spread) |
 | `src/imom/execution/` | Fill model a: fills decided from bars alone (stops at the level, market orders at the bar's close). Fill model b: fills decided from trades and quotes, always the worst the records show |
+| `src/imom/readouts/` | The three readouts of the go/no-go decision (positive control, cost floor, placebo decomposition); each runs once, after the tag |
 | `src/imom/backtest/` | The session loop (bars in, fills out), the trades table, and a fill-by-fill account that checks it |
 | `configs/fees.yaml` | Commission, exchange and regulatory fees per contract and side, with the date they were checked and the sources |
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
@@ -89,6 +91,9 @@ uv run python scripts/show_costs.py             # what a round trip costs under 
 uv run python scripts/check_engine.py           # engine against the vectorised reference on 2022-2026; agreement counts only
 uv run python scripts/compare_fill_models.py    # fill model b against a on the quote year: gaps in ticks, no payoff
 uv run python scripts/power_table.py            # sample sizes, payoff spread in range units, power table; no mean payoff
+uv run python scripts/readout_r1.py             # after the tag only: positive control (opens NQ 2010-2020)
+uv run python scripts/readout_r2.py             # after the tag and R1: cost floor on the quote year
+uv run python scripts/readout_r3.py             # after the tag: placebo decomposition on NQ 2022-2026
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is

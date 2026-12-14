@@ -843,3 +843,64 @@ fraction of the published one, a size H2b could not detect (0.41 at a quarter).
 
 **Still to build for row 1.** The seal guard does not yet know the second tag,
 `confirm-v1`. That is added before any `unseal` row for H2b, H3 or H1.
+
+## D-037 The three readout scripts (2026-12-14)
+Task A3, second half: `imom.readouts` (`common`, `r1`, `r2`, `r3`, `report`) and
+`scripts/readout_r1.py`, `readout_r2.py`, `readout_r3.py`. Tested on synthetic data only;
+on the real repository each refuses, because the tag does not exist. No market data was
+read and nothing was computed from it.
+
+Closing a loose end of D-036: the owner committed it as `5837380`.
+
+**What every readout does first.** It refuses unless the tag `prereg-v1` exists,
+PREREGISTRATION.md no longer says DRAFT, `configs/study.yaml` says frozen, and the tree is
+clean apart from the ledger. A readout that already has a trial row refuses again unless
+it is given a reason; the second run is a new trial that names the first. The row records
+the tag's commit and whether the run came from it. All parameters come from
+`configs/study.yaml`. The ledger row is written before anything is printed.
+
+**R1** (kind confirmatory). Writes the `unseal` row for (the pre-sample partition, H2a),
+citing the tag's commit, then loads NQ bars from the partition's first date to
+2020-12-31 and nothing later. Builds r_ROD and r_LH with the feature code, keeps eligible
+sessions with a range unit and both returns, and reports the slope with its Newey-West t
+(and at half and double the lag), a bootstrap interval, the shuffled predictor, and the
+close-momentum rule's mean payoff in range units, which R2 needs. Pass or fail only.
+
+**R2** (kind exploratory). Needs T0002 and R1's row in the ledger. On the eligible quote
+sessions, each rule runs with bar fills and no fees, bar fills with fees, and quote fills
+with fees. Costs per trade under the three registered treatments; no payoff is stored.
+The two lines of section 9.
+
+**R3** (kind exploratory). The opening rule and the 11:00 rule on the development window,
+bar fills, no costs, in range units: side means, mu_sym, a sign randomisation for each,
+the eager difference, a bootstrap interval for the opening mu_sym, and a table by year.
+
+**Tests.** The arithmetic of each by hand (R1: a planted slope found, an exact zero slope
+and a t between 1 and 2 both fail; R3: side means and the by-year table worked out on six
+sessions; R2: costs and both lines). The refusals one by one. And a whole run on a
+synthetic, tagged repository with 64 sealed and 57 development sessions and 4 quote
+sessions: refusals before the tag; the order unseal, access, trial; nothing loaded after
+2020-12-31; R1's slope and close-momentum payoff equal to a recomputation from the
+generated prices without the feature code; a rerun only with a reason and without a
+second unseal; R2's tick-floor and measured-spread costs equal to the hand figures for a
+two-tick spread (0.724 and 0.974 points for the opening range, 0.474 and 0.724 for close
+momentum); R3's opening mu_sym equal to the one built from the vectorised reference
+rule; and the ledger chain intact.
+
+**Two corrections to the draft, made while writing the code.**
+1. Section 3 said a session after a day that is not a counting session has no r_ROD.
+   The code (D-027) and settled choice 4 say: after a day that closed early or has no
+   bar ending at 16:00. The text now says that. The power table's sample count used the
+   stricter reading, so R1's n may be slightly above its 2,524.
+2. The observation for H2 and H3 now names r_LH as well as r_ROD.
+
+**Choice 23, settled by the owner the same day: as proposed.** R2 has two lines, one per
+rule, and the decision table has one R2 column. R2 is a Pass if at least one line passes, and
+a live path is planned only for the rule whose line passed. Otherwise a failing
+opening-range cost would block the close-momentum path, although the opening range is
+only a falsification test. The code implements this and records the rules whose claim is
+kept.
+
+**What a crash would leave.** R1 writes `unseal` and `access` rows before it computes. A
+crash after loading leaves those rows and no trial row; a run after the fix needs no
+reason and does not unseal again, and the access rows show that the data was opened.
