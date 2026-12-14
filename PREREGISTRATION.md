@@ -1,11 +1,7 @@
 # Pre-registration: intraday momentum in CME equity-index futures
 
-**DRAFT. Not signed, not tagged. Nothing here is frozen yet.**
-Drafted 2026-12-11 from the implementation spec and from DECISIONS D-001 to D-034.
-Section 12 settled by the owner on 2026-12-14 (DECISIONS D-036; row 23, D-037); the text
-below follows it. Still to do before the tag: commit the three readout scripts, then the owner checks
-section 13, signs, deletes this paragraph and the word DRAFT, commits, and tags the
-commit `prereg-v1`.
+Signed by the owner on 2026-12-14 and frozen by the git tag `prereg-v1`. Drafted from the
+implementation spec and from DECISIONS D-001 to D-037.
 
 Frozen values that code reads are in `configs/study.yaml`, `configs/partitions.yaml`,
 `configs/fees.yaml` and `configs/sessions_xnys.csv`. Where this text and a config
@@ -293,6 +289,8 @@ corrects them if they are wrong.
   covered.
 - Opening-range variants tried by hand in October 2026: unknown. The rule is a published
   trader's method (Fabervale), tried over about five to six days.
-- Name:
-- Date:
-- Tag `prereg-v1` created on commit:
+- Name: Phong Bui
+- Date: 2026-12-14
+- Tag `prereg-v1`: a file cannot hold the hash of its own commit. The tag's commit hash is
+  written into the Trading project the same day, and every `unseal` row in the ledger
+  cites it.

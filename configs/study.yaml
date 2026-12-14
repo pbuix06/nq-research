@@ -1,7 +1,7 @@
 # Study parameters that code reads. Source: PREREGISTRATION.md, which rules where the two disagree.
-# Status: proposed. Frozen when the owner tags prereg-v1; a change after that is a deviation to log.
+# Status: frozen by the tag prereg-v1 (signed 2026-12-14). A change after the tag is a deviation to log.
 version: 1
-status: proposed
+status: frozen
 
 inference:
   alpha_one_sided: 0.05
