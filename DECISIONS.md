@@ -904,3 +904,60 @@ kept.
 **What a crash would leave.** R1 writes `unseal` and `access` rows before it computes. A
 crash after loading leaves those rows and no trial row; a run after the fix needs no
 reason and does not unseal again, and the access rows show that the data was opened.
+
+## D-038 R1 failed; the pipeline audit, declared before it is run (2026-12-14)
+Closing loose ends of D-037: the owner committed the readout scripts and choice 23 as
+`188cbfd`, signed the pre-registration as `021e598`, and created and pushed the annotated
+tag `prereg-v1` on that commit. Its hash is recorded in the Trading project.
+
+**R1, run once by the owner on macOS from the tagged commit (ledger rows 7 to 9: unseal
+citing the tag, one access row ending 2020-12-31, trial T0003).** 2,530 sessions,
+2010-07-06 to 2020-12-31. Slope of r_LH on r_ROD 0.0113, Newey-West t 1.44 at lag 8 (1.49
+at lag 4, 1.37 at lag 16), one-sided p 0.075; bootstrap interval -0.0038 to 0.0281; R2
+0.22%. Shuffled predictor p 0.063. Close-momentum rule on the same sessions: 2,525 trades,
+mean 0.0056 range units. Verdict by the registered line (t >= 2 and shuffle p <= 0.05):
+FAIL.
+
+**What the pre-registration says now** (section 9, choice 20): a pipeline audit follows. If
+it finds no defect, the study stops. A defect it finds is fixed, logged as a deviation,
+and R1 runs again as a new trial.
+
+**The audit, declared here before it is run.** It asks one question: does the code compute
+what section 3 defines? It does not ask whether another definition would pass.
+1. Recompute every observation from the curated bars with separate code that imports
+   nothing from `imom.features` or `imom.readouts`: New York times by zoneinfo, the
+   calendar read as a plain CSV, the range unit as the median range of the previous 20
+   counting sessions of the partition, r_ROD and r_LH from the bars ending 15:30 and
+   16:00, the same-contract rule, roll-switch sessions from the held contract. Compare the
+   set of sessions and every value with what R1's code builds from the same bars.
+2. Refit the regression with statsmodels (OLS, Newey-West, lag 8, no small-sample
+   correction) on the independently built sample and compare slope and t with T0003.
+3. Print the bars that give P(15:30), P(16:00) and the previous 16:00 for three dates
+   (summer, winter, the week after a clock change), to check times by eye.
+4. Check the ledger rows of the run.
+Out of scope, because each would be a new hypothesis, not a defect: another lag, raw
+returns instead of range units, other years, other instruments, dropping outliers or
+days. The audit loads the H2a data through the seal guard (purpose confirm, hypothesis
+H2a), which adds access rows to the ledger. Its numbers are checks of T0003, not trials.
+
+**Audit result: no defect.** `scripts/audit_r1.py`, run in the Linux VM.
+1. The independent rebuild finds the same 2,530 sessions as R1's code, none more and none
+   fewer, and the same r_ROD and r_LH to the last bit (largest difference 0).
+2. statsmodels on that sample: slope 0.011287, Newey-West t 1.4369 at lag 8, equal to T0003.
+3. Times are right in winter, in summer and on the Monday after the March 2017 clock change:
+   the 15:30 price is the close of the bar opening 15:29 New York, the 16:00 price the close
+   of the bar opening 15:59. 2017-03-13 was also a roll-switch day, and it is out of the
+   sample as the definitions require (the previous 16:00 is on the expiring contract).
+4. Ledger: one unseal row, citing the tag; T0003 from the tagged commit; the chain
+   verifies. The audit's three runs added three access rows (the first two stopped on a
+   date-parsing error and a print error after loading; no number was printed by either).
+
+**So R1 stands: FAIL. By PREREGISTRATION.md section 9 the study stops**, whatever R2 and R3
+would show: H2b, H3 and H1 are not unsealed and the go/no-go memo reports a no-go. What
+the result says: the slope in NQ 2010-2020 is positive but small (0.011, bootstrap
+interval -0.004 to 0.028), against 0.0418 for the pooled equity index futures of the
+published study (raw returns, 1974-2020; NQ's own row was not read). The published pooled
+size lies outside the interval. The power table gave 0.63 at a quarter of the published
+effect, roughly the size seen, so this sample cannot tell a small effect from none.
+Running R1 again, on another definition or window, would be a new study on data now used.
+
