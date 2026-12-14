@@ -975,3 +975,55 @@ Bound in advance: each runs once, from a clean tree, with the parameters frozen 
 `prereg-v1`; its verdict is read by its registered line and reported whatever it says; a
 pass in either is not grounds to reopen anything sealed; no variant of either is run.
 
+## D-040 R3 and R2: both pass their lines; the decision stays "stop" (2026-12-14)
+Run once each by the owner on macOS from commit `279de13` (ledger rows 13 and 14, trials
+T0004 and T0005, kind exploratory). Each reports "not the tagged commit". The difference
+between the tag and `279de13` is DECISIONS.md, the ledger and `scripts/audit_r1.py`;
+nothing that R2 or R3 imports changed. Logged as a formal deviation without effect on any
+number.
+
+**R3, placebo decomposition, NQ 2022-02-01 to 2026-06-23 (1,074 sessions), zero costs, bar
+fills, range units.** PASS on both lines.
+
+| | 09:30 range | 11:00 range |
+| --- | ---: | ---: |
+| Trades (long, short) | 1,070 (565, 505) | 1,070 (596, 474) |
+| Long mean, short mean | 0.0715, 0.0513 | 0.0231, -0.0039 |
+| mu_sym | 0.0614 | 0.0096 |
+| Sign randomisation p (10,000 draws) | 0.0003 | 0.27 |
+| 95th percentile of the draws | 0.0319 | 0.0258 |
+
+Bootstrap interval for the 09:30 mu_sym 0.027 to 0.097. Difference 0.052 (p 0.020, the
+eager comparison of D-034). By year the 09:30 mu_sym is 0.098, 0.052, 0.058, 0.045, 0.043
+(2022 to 2026), above the 11:00 range's in every year.
+
+**R2, cost floor, quote year (245 sessions).** PASS on both lines. Mean round trip, index
+points, fees included:
+
+| | Trades | Model b | Tick floor | Measured spread |
+| --- | ---: | ---: | ---: | ---: |
+| Opening range | 244 | 3.554 | 0.724 | 0.959 |
+| Close momentum | 242 | 1.028 | 0.474 | 0.661 |
+
+Opening range: 3.554 below 40% of T0002's 13.63 (5.45). Close momentum: R1's 0.0056 RU
+times the quote year's median range unit of 291.25 points is 1.64 points, above 1.028. The
+opening-range costs equal D-031's comparison and docs/COSTS.md (3.55, 0.724, 0.96); close
+momentum's measured cost equals show_costs (0.661).
+
+**How to read them.**
+- Neither changes the decision. R1 failed, so the study stops (D-038, D-039).
+- R3 is not evidence for H1, by the design: the window is used up for breakouts. Its
+  randomisation p (0.0003, two draws of 10,000 at or above) takes no account of the search
+  on this window, at least 150 result sets of the same family (D-025's inventory) and the
+  October session's untracked variants. It is also at zero cost, with entries booked at
+  the level.
+- R2's close-momentum line passes on R1's point estimate, which R1 could not tell from zero
+  (t 1.44). The line holds only if that estimate is right.
+- R2's opening-range line uses the quote year's cost against the 2022-2026 gross mean;
+  at about 0.012 range units the cost is a fifth of R3's mu_sym.
+
+**Left open, the owner's alone.** The test that could confirm or refute the opening-range
+rule, H1 on NQ 2010-2021, stays sealed: this pre-registration does not run it once R1 has
+failed. Running it would be a new study, with its own pre-registration, which would have
+to state that it was begun after these results were seen.
+
