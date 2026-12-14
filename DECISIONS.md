@@ -1072,3 +1072,42 @@ this repository.
 **Next, the owner's.** Read and sign `PREREGISTRATION_H1.md` section 10, set the config's
 status to frozen, commit, tag `prereg-h1-v1`, push the tag, and send the hash to be written
 into the Trading project. Then run `scripts/readout_h1.py` once.
+
+## D-042 Study H1 failed: the opening-range rule is closed for NQ (2026-12-14)
+Run once by the owner on macOS from the tagged commit `f9ba5b2` (tag `prereg-h1-v1`), no
+deviations. Ledger rows 15 to 17: unseal (`nq_presample`, H1) citing the tag's commit,
+access 2010-06-06 to 2021-12-31 (purpose confirm), trial T0006 (confirmatory). The chain
+verifies over all 17 rows.
+
+**Result, NQ 2010-07-06 to 2021-12-31, 2,805 sessions, 2,786 trades, bar fills, no costs,
+range units.** FAIL on all three gates.
+
+| Gate | Found |
+| --- | --- |
+| G1 | mu_sym -0.0098; Newey-West t -0.81 at lag 8 (-0.81 at half, -0.83 at double); one-sided p 0.79 |
+| G2 | long +0.0069 (1,500), short -0.0265 (1,286); random-side p 0.79, 95th percentile 0.0205 |
+| G3 | eras +0.013, -0.023, -0.020; summed payoff -23.8 RU (the year rule fails); 15 minutes -0.0024, 60 minutes -0.0020 |
+
+Bootstrap 95% interval for mu_sym -0.033 to +0.014. By year mu_sym is below zero in 8 of
+12 years. Reported, not gating: net of the quote year's 3.554-point round trip, -0.022
+(scaled with volatility) and -0.090 (fixed in points; median unit 45.7 points); the 11:00
+range +0.031 (random-side p 0.001).
+
+**Checks.** The session count equals the power table's, computed before unsealing (2,805);
+trades 2,786 against about 2,795 expected; long share 54% against 53% in development. A
+result this far from the October one is not taken as a bug without a cause; none is known.
+The engine matched the reference rule on all 1,091 development sessions (D-030) and R1's
+audit checked the bars and session times of 2010-2020 (D-038).
+
+**Reading.**
+- The upper end of the interval, 0.014, is below the 0.030 RU this study could detect and
+  below a quarter of R3's 0.061 on 2022-2026. The 2022-2026 result does not carry back;
+  whether it belongs to that window or to the search on it, these data cannot say.
+- The 11:00 range is a placebo, read once after a failed test. On 2022-2026 it gave +0.010
+  (p 0.27). It is not a lead; taking it up would be a new hypothesis on data not yet seen.
+- By D-041 the opening-range rule is closed for NQ in this repository. With R1 failed
+  (D-038), neither rule passed on NQ data that had not been searched.
+
+Memo: https://claude.ai/artifact/HJXtTtqmPa17dxch4JvxN1 (private). Open for the owner:
+close milestone 1 and write the project up as a negative result, or test further only on
+data not yet seen under a new pre-registration; questions 4, 5 and 7.

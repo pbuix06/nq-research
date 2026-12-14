@@ -2,12 +2,12 @@
 
 Research code for a pre-registered study of intraday momentum in CME equity-index futures.
 
-**Status, 2026-12-14:** the first study is signed and frozen by the tag `prereg-v1`. Its
-positive control R1 failed (ledger T0003: the close effect in NQ 2010-2020 has a t of 1.44),
-so that study stops (DECISIONS D-038). R2 and R3 ran for the record (D-039, D-040). A second,
-separate study, `PREREGISTRATION_H1.md`, tests the opening-range rule on NQ 2010-2021; it was
-begun after those results were seen, says so, and is a draft until the owner signs it and
-tags `prereg-h1-v1` (D-041). Nothing has been computed for it.
+**Status, 2026-12-14:** both pre-registered studies have run and both failed. The first
+study, tagged `prereg-v1`, stopped when its positive control R1 failed (ledger T0003: the
+close effect in NQ 2010-2020 has a t of 1.44; DECISIONS D-038); R2 and R3 ran for the record
+(D-039, D-040). Study H1, `PREREGISTRATION_H1.md`, tagged `prereg-h1-v1` and begun after
+those results were seen, tested the opening-range rule on NQ 2010-2021: mu_sym -0.010 range
+units, t -0.81, all three gates failed (T0006, D-042). No trading claim is made or implied.
 
 Built and tested: governance, statistics, the fetch layer, curated NQ bars (continuous and
 per-contract; 5,431,940 one-minute bars for 2010-2026), the session calendar, data checks,
@@ -55,7 +55,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
 | `PREREGISTRATION.md` | The claims, definitions, tests, gates and readout rules. A draft until the owner signs and tags it |
 | `configs/study.yaml` | The same parameters in the form code reads; a test keeps it in step with the code defaults and the partitions |
-| `PREREGISTRATION_H1.md`, `configs/study_h1.yaml` | Study H1, the opening-range test on NQ 2010-2021, begun after the first study stopped. A draft until the owner signs and tags `prereg-h1-v1` |
+| `PREREGISTRATION_H1.md`, `configs/study_h1.yaml` | Study H1, the opening-range test on NQ 2010-2021, begun after the first study stopped. Signed and tagged `prereg-h1-v1`; ran once and failed (D-042) |
 | `ledger/` | Inventory of trials run before this repository existed |
 | `TRIAL_LEDGER.jsonl` | The ledger itself |
 | `DECISIONS.md` | Engineering decisions, dated, with reasons |
