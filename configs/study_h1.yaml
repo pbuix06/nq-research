@@ -1,7 +1,7 @@
 # Parameters of study H1 that code reads. Source: PREREGISTRATION_H1.md, which rules where the two disagree.
-# Status: proposed. Frozen when the owner tags prereg-h1-v1; a change after that is a deviation to log.
+# Status: frozen by the tag prereg-h1-v1 (signed 2026-12-14); a change after that is a deviation to log.
 version: 1
-status: proposed
+status: frozen
 tag: prereg-h1-v1
 
 sample: {root: NQ, hypothesis: H1, start: 2010-06-08, end: 2021-12-31}

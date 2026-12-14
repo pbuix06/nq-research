@@ -1,10 +1,6 @@
 # Pre-registration H1: the opening-range first break in NQ, 2010-2021
 
-**DRAFT. Not signed, not tagged. Nothing here is frozen yet.**
-Drafted 2026-12-14. The four choices of section 9 were settled by the owner the same day.
-To freeze: the owner reads it, fills in section 10, deletes this paragraph and the word
-DRAFT, sets `status: frozen` in `configs/study_h1.yaml`, commits, and tags the commit
-`prereg-h1-v1`.
+Signed by the owner on 2026-12-14 and frozen by the git tag `prereg-h1-v1`.
 
 Frozen values that code reads are in `configs/study_h1.yaml`, `configs/partitions.yaml`
 and `configs/sessions_xnys.csv`. Where this text and a config disagree, this text rules
@@ -125,7 +121,7 @@ and 22 for draws (10,000 each; the seeds of this study are new and in its config
 Until the owner signs, this document binds nothing.
 
 - Section 9 settled: yes, on 2026-12-14.
-- Name:
-- Date:
+- Name: Phong Bui
+- Date: 2026-12-14
 - Tag `prereg-h1-v1`: a file cannot hold the hash of its own commit. The hash is written
   into the Trading project the same day, and the `unseal` row in the ledger cites it.
