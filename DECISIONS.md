@@ -1027,3 +1027,48 @@ rule, H1 on NQ 2010-2021, stays sealed: this pre-registration does not run it on
 failed. Running it would be a new study, with its own pre-registration, which would have
 to state that it was begun after these results were seen.
 
+
+## D-041 Study H1: the opening-range test on NQ 2010-2021, as a new study (2026-12-14)
+After reading R1, R2, R3 and the memo, the owner decided to run the one test that can
+confirm or refute the opening-range rule: H1 on NQ 2010-2021, sealed until now. The first
+study's decision table does not allow it once R1 has failed (D-038), so it is a study of
+its own: `PREREGISTRATION_H1.md`, `configs/study_h1.yaml`, `imom.readouts.h1` and
+`scripts/readout_h1.py`, frozen by the tag `prereg-h1-v1`. Section 1 of that document says
+it was begun after the first study's results were seen, and section 7 lists what was
+known.
+
+**What is the same.** The rule (30-minute range from 09:30, first break, flat at 16:00),
+the range unit (20 sessions), mu_sym, the bar fills, the eligible sessions, NQ from
+2010-06-08 to 2021-12-31, and gates G1, G2 and G3 of the first study. A test keeps the
+config in step with `configs/study.yaml` and the code defaults.
+
+**Choices, settled by the owner on 2026-12-14 ("go with your recommendations"):**
+
+| # | Settled | Reason |
+| --- | --- | --- |
+| 1 | One-sided 5% | One test, no family left to correct for. The first study's Holm levels covered tests that will not run |
+| 2 | Pass needs G1, G2 and G3 | A t alone can pass on one side, one era or one range length |
+| 3 | Costs reported under two scalings, not a gate | Costs were measured only on the quote year (T0005). A gate on a cost assumed for 2010-2021 would make the verdict depend on the assumption |
+| 4 | The 11:00 placebo reported, with its own randomisation | Shows whether a pass belongs to the open or to any half-hour |
+
+**Code.** Everything is new; nothing frozen under `prereg-v1` changed. `imom.readouts.h1`
+imports the first study's helpers (`aligned`, `sides`, the eligibility filter) and adds:
+mu_sym's Newey-West t from the regression of the trade payoffs on a long and a short
+dummy (equal to statsmodels in a test), the era and year rules, the range-length rule, and
+the two cost scalings. The costs are read from the ledger row of T0005 (3.5539 points; the
+median range unit of 291.25 points), not restated. Seeds are new (bootstrap 20261214,
+randomisation 20261215). The script refuses to run without the tag, from a draft, from
+uncommitted code, or a second time without a reason; writes the `unseal` row for
+(`nq_presample`, H1) citing the tag's commit before it loads anything; and records the
+trial (kind confirmatory) before it prints. Tests: arithmetic by hand, both verdicts on
+synthetic series, every refusal, and a whole run on a synthetic repository tagged
+`prereg-h1-v1` whose mu_sym equals the vectorised reference rule's. The first study's tag
+does not open this one (tested).
+
+**What a pass would and would not mean.** A pass is a research claim about NQ 2010-2021
+before costs. It is not a trading claim. A fail closes the opening-range rule for NQ in
+this repository.
+
+**Next, the owner's.** Read and sign `PREREGISTRATION_H1.md` section 10, set the config's
+status to frozen, commit, tag `prereg-h1-v1`, push the tag, and send the hash to be written
+into the Trading project. Then run `scripts/readout_h1.py` once.

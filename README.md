@@ -2,19 +2,18 @@
 
 Research code for a pre-registered study of intraday momentum in CME equity-index futures.
 
-**Status, 2026-12-11:** milestone 1 in progress. Governance, statistics, the fetch layer, curated
-NQ bars (continuous and per-contract), the session calendar, data checks and the opening-range
-reference rule exist and are tested. NQ one-minute bars for 2010-2026 are under custody
-(5,431,940 bars). Two exploratory runs on the used-up 2022-2026 window reproduce the October
-2026 exploration (ledger T0001, T0002); they are not evidence. One year of NQ trades and quotes
-is under custody and the spread is measured by half-hour (docs/COSTS.md). Both rules run
-through a session-loop backtester with two fill models; on the quote year a stop at the
-opening-range level fills a median of 9 ticks from it under the pessimistic one. What
-each confirmatory test can detect is worked out in docs/POWER.md, and the three controls
-are built and calibrated on synthetic data. `PREREGISTRATION.md` is a draft whose choices
-the owner has settled; the three readout scripts exist and refuse to run until it is
-signed and tagged. No confirmatory statistic has been computed and nothing is
-pre-registered yet.
+**Status, 2026-12-14:** the first study is signed and frozen by the tag `prereg-v1`. Its
+positive control R1 failed (ledger T0003: the close effect in NQ 2010-2020 has a t of 1.44),
+so that study stops (DECISIONS D-038). R2 and R3 ran for the record (D-039, D-040). A second,
+separate study, `PREREGISTRATION_H1.md`, tests the opening-range rule on NQ 2010-2021; it was
+begun after those results were seen, says so, and is a draft until the owner signs it and
+tags `prereg-h1-v1` (D-041). Nothing has been computed for it.
+
+Built and tested: governance, statistics, the fetch layer, curated NQ bars (continuous and
+per-contract; 5,431,940 one-minute bars for 2010-2026), the session calendar, data checks,
+one year of NQ trades and quotes with the spread measured by half-hour (docs/COSTS.md), a
+session-loop backtester with two fill models, the power analysis (docs/POWER.md), the three
+controls, and the readout scripts.
 
 ## The question
 
@@ -45,7 +44,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `src/imom/features/` | Range unit and session returns, each stamped with the time it is known; returns on market data wait for the pre-registration tag |
 | `src/imom/costs/` | Quoted spread per session and half-hour from the trade-and-quote records, the fee table, and the two cost models (tick floor, measured spread) |
 | `src/imom/execution/` | Fill model a: fills decided from bars alone (stops at the level, market orders at the bar's close). Fill model b: fills decided from trades and quotes, always the worst the records show |
-| `src/imom/readouts/` | The three readouts of the go/no-go decision (positive control, cost floor, placebo decomposition); each runs once, after the tag |
+| `src/imom/readouts/` | The three readouts of the go/no-go decision (positive control, cost floor, placebo decomposition), and study H1 (`h1.py`); each runs once, after its tag |
 | `src/imom/backtest/` | The session loop (bars in, fills out), the trades table, and a fill-by-fill account that checks it |
 | `configs/fees.yaml` | Commission, exchange and regulatory fees per contract and side, with the date they were checked and the sources |
 | `src/imom/core/` | Shared types: bar, order, session, and what a rule may ask of its context |
@@ -56,6 +55,7 @@ decisions are copied into `PREREGISTRATION.md` and tagged before any confirmator
 | `configs/partitions.yaml` | Which instrument and date ranges are open, sealed for confirmation, or held out |
 | `PREREGISTRATION.md` | The claims, definitions, tests, gates and readout rules. A draft until the owner signs and tags it |
 | `configs/study.yaml` | The same parameters in the form code reads; a test keeps it in step with the code defaults and the partitions |
+| `PREREGISTRATION_H1.md`, `configs/study_h1.yaml` | Study H1, the opening-range test on NQ 2010-2021, begun after the first study stopped. A draft until the owner signs and tags `prereg-h1-v1` |
 | `ledger/` | Inventory of trials run before this repository existed |
 | `TRIAL_LEDGER.jsonl` | The ledger itself |
 | `DECISIONS.md` | Engineering decisions, dated, with reasons |
@@ -94,6 +94,7 @@ uv run python scripts/power_table.py            # sample sizes, payoff spread in
 uv run python scripts/readout_r1.py             # after the tag only: positive control (opens NQ 2010-2020)
 uv run python scripts/readout_r2.py             # after the tag and R1: cost floor on the quote year
 uv run python scripts/readout_r3.py             # after the tag: placebo decomposition on NQ 2022-2026
+uv run python scripts/readout_h1.py             # after the tag prereg-h1-v1 only: study H1 (opens NQ 2010-2021 for H1)
 ```
 
 The legacy folders next to this one are only read, never modified. No data purchase is
