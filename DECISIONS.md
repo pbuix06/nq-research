@@ -961,3 +961,17 @@ size lies outside the interval. The power table gave 0.63 at a quarter of the pu
 effect, roughly the size seen, so this sample cannot tell a small effect from none.
 Running R1 again, on another definition or window, would be a new study on data now used.
 
+## D-039 R2 and R3 run for the record, decided before either is seen (2026-12-14)
+Closing a loose end of D-038: the owner committed it, with the ledger rows and the audit
+script, as `d8714cb`.
+
+The owner decided to run R3 and R2 once each, as registered, although the study has
+stopped on R1. Neither can change that decision: the decision table sends any R1 fail to
+"stop". They are run because they are pre-registered and cheap, and because they answer
+two questions the negative result should carry: whether the October opening-range result
+beats drift and chance on its own window (R3), and what the two trades cost (R2).
+
+Bound in advance: each runs once, from a clean tree, with the parameters frozen by
+`prereg-v1`; its verdict is read by its registered line and reported whatever it says; a
+pass in either is not grounds to reopen anything sealed; no variant of either is run.
+
