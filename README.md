@@ -9,6 +9,8 @@ signed and tagged in git before the data it used was opened, and each ran once. 
 failed.** The breakout's 2022-2026 result does not carry back to 2010-2021, and the close
 effect in NQ is too weak to confirm. No trading claim is made or implied.
 
+Results site: https://pbuix06.github.io/nq-research/
+
 ## Results
 
 | Test | Data | Question | Result |
@@ -99,6 +101,7 @@ Each step has an entry in `DECISIONS.md` (D-001 to D-042), written as the work w
 | `scripts/` | Command-line entry points, listed below |
 | `ledger/` | Inventory of trials run before this repository existed |
 | `tests/` | Unit and property tests on synthetic data |
+| `site/` | The results site: a Quarto dashboard that reads the ledger and `docs/` and draws the charts with plotly |
 
 ## Running it
 
@@ -124,6 +127,16 @@ The tests need no network, no API key and no market data. The pipeline, in order
 | `readout_h1.py` | Study H1 |
 
 Run each with `uv run python scripts/<name>`.
+
+The results site reads only files committed here (the ledger, `docs/COSTS.md`, `docs/POWER.md`,
+`ledger/legacy_inventory.jsonl`) and computes no new statistic. To preview it locally and to
+publish it to GitHub Pages:
+
+```bash
+cd site
+uv run --group site quarto preview
+uv run --group site quarto publish gh-pages
+```
 
 ## Data
 

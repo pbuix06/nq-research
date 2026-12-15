@@ -1110,3 +1110,19 @@ audit checked the bars and session times of 2010-2020 (D-038).
 
 Open: whether to close milestone 1 and write the project up as a negative result, or to
 test further only on data not yet seen, under a new pre-registration.
+
+## D-043 A results site, built from recorded numbers only (2026-12-15)
+`site/` is a Quarto dashboard published to GitHub Pages. `site/findings.py` reads the
+trial ledger (T0001 to T0006), `docs/COSTS.md`, `docs/POWER.md` and
+`ledger/legacy_inventory.jsonl`; `site/figures.py` draws the charts with plotly. It computes
+no new statistic from market data and writes no ledger row: every number on it was
+recorded before it existed. A test checks that the site's numbers are the ledger's.
+
+Why Quarto and not Streamlit: the numbers are fixed, so a static page needs no server and
+never sleeps (a free Streamlit app sleeps after 12 hours without visits). The tools sit in a
+dependency group of their own, `site`, so the study's environment is unchanged.
+
+Two details of the build. plotly.js is written beside the page and loaded once, so the page
+works offline. Each chart is drawn after the page's load event: a chart drawn while the
+dashboard is still laid out measures its labels as zero wide (overlapping buttons and
+legends, clipped axis labels), and plotly keeps those sizes.

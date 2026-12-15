@@ -19,6 +19,11 @@ dev = [
     "statsmodels>=0.14",
     "exchange-calendars>=4.13.4",
 ]
+# The results site in site/: Quarto renders it, plotly draws the charts. Not needed for the study.
+site = [
+    "quarto-cli>=1.9",
+    "plotly>=6.0",
+]
 
 [build-system]
 requires = ["hatchling"]

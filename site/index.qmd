@@ -1,0 +1,154 @@
+---
+title: "NQ intraday momentum: a pre-registered falsification study"
+author: "Phong Bui"
+format:
+  dashboard:
+    theme: cosmo
+    scrolling: true
+    include-in-header:
+      text: '<script src="plotly.min.js"></script>'
+    nav-buttons:
+      - icon: github
+        href: https://github.com/pbuix06/nq-research
+        aria-label: Source code on GitHub
+execute:
+  echo: false
+---
+
+```{python}
+#| include: false
+from pathlib import Path
+
+from IPython.display import Markdown
+
+import figures
+import findings
+
+figures.write_plotlyjs(Path.cwd())
+D = findings.load()
+V = {r["readout"]: r for r in D["verdicts"]}
+```
+
+# Findings
+
+## Row {.flow}
+
+::: {.card}
+I tested two intraday patterns in CME Nasdaq-100 E-mini futures (NQ): the close effect, and an opening-range breakout found in an October 2026 exploration of 2022-2026. Each test was written down, signed and tagged in git before the data it used was opened, and each ran once. **Both failed.** No trading claim is made or implied.
+:::
+
+## Row {.flow}
+
+```{python}
+#| content: valuebox
+#| title: "H1: opening-range rule, sealed 2010-2021"
+dict(icon="x-circle", color="danger", value=f"{V['H1']['value']:+.4f} RU")
+```
+
+```{python}
+#| content: valuebox
+#| title: "R1: close effect, NQ 2010-2020 (t, needed 2)"
+dict(icon="x-circle", color="danger", value=f"t = {V['R1']['value']:.2f}")
+```
+
+```{python}
+#| content: valuebox
+#| title: "R3: opening range on the searched 2022-2026 window"
+dict(icon="search", color="light", value=f"{V['R3']['value']:+.4f} RU")
+```
+
+```{python}
+#| content: valuebox
+#| title: "R2: cost of a round trip, pessimistic fills"
+dict(icon="cash-coin", color="light", value=f"{V['R2']['value']:.2f} points")
+```
+
+## Row {height=500px}
+
+```{python}
+#| title: "The opening-range rule worked only on the window it was found on"
+figures.show(figures.by_year(D["by_year"]))
+```
+
+## Row {height=360px}
+
+```{python}
+#| title: "Opening-range rule: mu_sym with its 95% interval"
+figures.show(figures.forest(D["estimates"], D["mde"], x_title="mu_sym, range units a trade", colors=[figures.ACCENT, figures.MUTED]))
+```
+
+```{python}
+#| title: "Close effect (R1): slope of the last half-hour on the day so far"
+figures.show(figures.forest(D["r1_slope"], D["published"], x_title="slope", colors=[figures.ACCENT]))
+```
+
+## Row {.flow}
+
+::: {.card title="How to read this"}
+Payoffs are in **range units (RU)**: index points divided by the median 09:30-16:00 range of the previous 20 sessions, so that 2010 and 2026 compare. **mu_sym** is the average of the long-side and short-side mean payoffs, so a market that drifts one way cannot pass for a signal. Payoffs are before costs, with fills at the range level. Blue marks data sealed until its test; grey marks the 2022-2026 window, already searched and shown for comparison only.
+:::
+
+# Gates and costs
+
+## Row {.flow}
+
+```{python}
+#| title: "Study H1 failed every gate"
+rows = ["| Gate | Check | Needed | Found | Result |", "| --- | --- | --- | ---: | --- |"]
+rows += [f"| {g['gate']} | {g['check']} | {g['needed']} | {g['found']} | {'Pass' if g['passed'] else '**Fail**'} |" for g in D["gates"]]
+Markdown("\n".join(rows))
+```
+
+## Row {height=420px}
+
+```{python}
+#| title: "Round trip for one contract, measured on one year of NQ quotes"
+figures.show(figures.costs(D["costs"]))
+```
+
+```{python}
+#| title: "The NQ quote is about two ticks wide, widest after the open"
+figures.show(figures.spread(D["spread"]))
+```
+
+## Row {height=420px}
+
+```{python}
+#| title: "A stop at the range level fills well beyond it (dot: median, ring: 90th percentile)"
+figures.show(figures.stop_fill(D["stop_fill"]))
+```
+
+```{python}
+#| title: "The breakout had been tried many times before H1"
+figures.show(figures.search(D["search"]))
+```
+
+## Row {.flow}
+
+::: {.card title="Notes"}
+Costs come from every trade and top-of-book quote of NQ from 2025-06-23 to 2026-06-23, with Interactive Brokers' lowest-tier fees. The dashed line in the cost chart is the gross each rule had to clear: 40% of the opening range's 2022-2026 gross, and R1's payoff at the quote year's range unit for close momentum. Variants of the breakout tried by hand in October 2026 were not recorded, so the count of earlier tries is a lower bound.
+:::
+
+# About
+
+## Row {.flow}
+
+::: {.card title="The question"}
+1. Does the return from the previous close to 15:30 New York continue into the 16:00 close in NQ after 2010 (the close effect)?
+2. Does the opening-range breakout found on 2022-2026 carry direction on NQ data it was not found on?
+
+The study was designed so that a null result is reportable. Profitability net of costs cannot be confirmed on history here: quotes exist for one year only, and that year lies in the window already searched.
+:::
+
+::: {.card title="Ground rules"}
+- Every claimed edge is a hypothesis to be killed cheaply. A result that looks too good is a bug until shown otherwise.
+- Claims, definitions, samples, costs and pass lines are frozen in a signed pre-registration and a git tag before the confirmatory data is read: [`prereg-v1`](https://github.com/pbuix06/nq-research/tree/prereg-v1) for the first study, [`prereg-h1-v1`](https://github.com/pbuix06/nq-research/tree/prereg-h1-v1) for the second.
+- Sealed data opens only after a ledger row cites the tag's commit. Every statistic that could be read as evidence is a row in the append-only, hash-chained trial ledger, failures included, written before the result is printed.
+- Reported numbers come from committed code on a clean tree. Licensed data never enters git.
+:::
+
+## Row {.flow}
+
+::: {.card title="Sources"}
+Every number on this site is read from files in the repository: the trial ledger [`TRIAL_LEDGER.jsonl`](https://github.com/pbuix06/nq-research/blob/main/TRIAL_LEDGER.jsonl) (trials T0003 to T0006), [`docs/COSTS.md`](https://github.com/pbuix06/nq-research/blob/main/docs/COSTS.md), [`docs/POWER.md`](https://github.com/pbuix06/nq-research/blob/main/docs/POWER.md) and the inventory of earlier trials in `ledger/`. Every step and its reason is in [`DECISIONS.md`](https://github.com/pbuix06/nq-research/blob/main/DECISIONS.md). The published close-effect slope is from Baltussen, Da, Lammers and Martens, *Journal of Financial Economics* 142 (2021), Table 2, pooled equity-index futures 1974-2020. Market data: Databento GLBX.MDP3, licensed and not redistributed.
+:::
