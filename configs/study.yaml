@@ -1,0 +1,55 @@
+# Study parameters that code reads. Source: PREREGISTRATION.md, which rules where the two disagree.
+# Status: frozen by the tag prereg-v1 (signed 2026-12-14). A change after the tag is a deviation to log.
+version: 1
+status: frozen
+
+inference:
+  alpha_one_sided: 0.05
+  holm_family: [H2b, H3, H1]
+  newey_west_lag: "floor(4 * (n / 100) ** (2 / 9))"   # imom.stats.newey_west_lag
+  newey_west_also_reported: [half, double]
+  bootstrap: {kind: stationary, mean_block_sessions: 10, resamples: 10000, seed: 20261211}
+
+definitions:
+  range_unit_window_sessions: 20
+  opening_range: {range_minutes: 30, range_start_minutes: 0}
+  close_momentum: {minutes_before_close: 30, feature: r_rod}
+
+controls:
+  sign_randomisation: {draws: 10000, seed: 20261212}
+  shifted_range: {range_minutes: 30, range_start_minutes: 90}
+  shuffled_predictor: {draws: 10000, seed: 20261213, within: calendar_year, compare: robust_t_hc3}
+
+robustness_family:
+  newey_west_lag: [half, double]
+  opening_range_minutes: [15, 60]
+  eras: 3
+  by_calendar_year: true
+  h2b_with_nq_2022_2026: true
+
+samples:
+  H2a: {roots: [NQ], start: 2010-06-08, end: 2020-12-31}
+  H1: {roots: [NQ], start: 2010-06-08, end: 2021-12-31}
+  H2b: {roots: [NQ, ES, RTY, YM], start: 2021-01-01, end: 2026-06-23, nq_end: 2021-12-31}   # choice 2: NQ for 2021 only
+  H3: {roots: [NQ, ES, RTY], start: 2010-06-08, end: 2026-06-23}
+  development: {roots: [NQ], start: 2022-01-02, end: 2026-06-23}
+  quotes: {roots: [NQ], start: 2025-06-23, end: 2026-06-23}
+  forward: {start: 2026-06-24}
+
+costs:
+  contract: NQ
+  fee_file: configs/fees.yaml
+  tick_floor: {half_spread_ticks: 0.5, stop_extra_ticks: 1.0}
+  measured_spread: {column: spread_ticks_by_second, stop_extra_ticks: 1.0}
+  treatments: ["model a, tick floor", "model a, measured spread", "model b, fees"]
+  g4_multiplier_on_measured: 1.5
+
+readouts:
+  r1: {pass_t: 2.0, shuffle_p: 0.05}   # choice 20: anything short of a pass is a fail
+  r2: {opening_range_cost_share_of_gross_max: 0.40, gross_from_trial: T0002, cost_treatment: "model b, fees"}
+  r3: {randomisation_percentile: 95}
+
+power:
+  target: 0.80
+  underpowered_below: 0.60
+  published_r2: 0.0245

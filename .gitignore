@@ -1,0 +1,24 @@
+# Licensed market data and anything derived from it never enters git.
+/data/
+*.dbn
+*.dbn.zst
+*.parquet
+*.duckdb
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+
+# OS, editors, office lock files
+.DS_Store
+.idea/
+.vscode/
+.~lock.*
